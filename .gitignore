@@ -29,5 +29,11 @@ cera-models-*.zip.sha256
 # Personal notes (in Italian, with local paths)
 LEGGIMI.md
 
-# Android Studio installation (not part of the project)
+# Signed APKs built by Android Studio (they go in the releases, not in the code)
+app/pubblica/
+app/personale/
+*.apk
+*.aab
+
+# Android Studio installed inside the project folder
 android-studio-*/

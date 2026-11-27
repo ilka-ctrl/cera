@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the model pack for Cera (cera-models-vN.zip), to upload to the GitHub Releases page.
+# Builds the model pack for Cera (cera-models-vN.zip), to upload to its own release on GitHub (tag models-vN, not marked as latest).
 # Everything comes from the official sherpa-onnx releases; the pack also contains the licenses.
 #
 #   ./scripts/make-model-pack.sh            -> cera-models-v1.zip

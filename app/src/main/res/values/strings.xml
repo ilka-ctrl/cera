@@ -643,7 +643,7 @@
     <string name="canale_ascolto">Playback</string>
     <string name="ascolto_in_corso">Playing</string>
     <string name="ascolto_in_pausa">Paused</string>
-    <string name="url_modelli" translatable="false">https://github.com/ilka-ctrl/cera/releases/latest</string>
+    <string name="url_modelli" translatable="false">https://github.com/ilka-ctrl/cera/releases/tag/models-v1</string>
     <string name="guida_titolo">How to install Parakeet</string>
     <string name="guida_intro">To keep the app light, Parakeet (about 650 MB) is downloaded separately. Cera doesn\'t use the internet: you download the file with the browser, then Cera installs it.</string>
     <string name="guida_passo1">Download the model pack from Cera\'s page on GitHub: the file is called cera-models-….zip (about 650 MB). Better on Wi-Fi.</string>
@@ -665,4 +665,5 @@
     <string name="modelli_elimina">Delete the imported models</string>
     <string name="modelli_elimina_desc">They take up %1$d MB. Parakeet and the other models will stop working until you import them again</string>
     <string name="modelli_elimina_conferma">Parakeet, noise reduction and speaker detection will stop working until you import the pack again. Your recordings and transcripts stay.</string>
+    <string name="config_parakeet_serve_pacchetto">To transcribe with Parakeet, first import the model pack: follow the steps below</string>
 </resources>

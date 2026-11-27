@@ -666,4 +666,5 @@ Tocca Registra per iniziare</string>
     <string name="modelli_elimina">Elimina i modelli importati</string>
     <string name="modelli_elimina_desc">Occupano %1$d MB. Parakeet e gli altri modelli smetteranno di funzionare finché non li importi di nuovo</string>
     <string name="modelli_elimina_conferma">Parakeet, la riduzione del rumore e il riconoscimento di chi parla smetteranno di funzionare finché non importi di nuovo il pacchetto. Registrazioni e trascrizioni restano.</string>
+    <string name="config_parakeet_serve_pacchetto">Per trascrivere con Parakeet importa prima il pacchetto dei modelli: segui i passaggi qui sotto</string>
 </resources>

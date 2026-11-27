@@ -181,10 +181,11 @@ class SettingsActivity : BaseActivity() {
                 SettingRow.addItem(
                     c, R.drawable.ic_lingua, getString(R.string.lingua_titolo), Languages.itemName(Languages.choice(this)),
                     onPress = {
-                        val codes = Languages.MANIFEST_ENTRY.map { it.first }
+                        val entries = Languages.entries(this)
+                        val codes = entries.map { it.first }
                         MaterialAlertDialogBuilder(this)
                             .setTitle(R.string.lingua_titolo)
-                            .setSingleChoiceItems(Languages.MANIFEST_ENTRY.map { it.second }.toTypedArray<CharSequence>(), codes.indexOf(Languages.choice(this))) { d, i ->
+                            .setSingleChoiceItems(entries.map { it.second }.toTypedArray<CharSequence>(), codes.indexOf(Languages.choice(this))) { d, i ->
                                 Languages.setValue(this, codes[i])
                                 d.dismiss()
                                 setupTranscription()
@@ -531,5 +532,18 @@ class SettingsActivity : BaseActivity() {
         }
         inputField.setEndIconOnClickListener { applyOn() }
         textValue.setOnEditorActionListener { _, _, _ -> applyOn(); true }
+        // Applied by itself too, a moment after a complete code is typed (before, the ✓ had to be pressed
+        // and it looked like the color didn't change).
+        val autoApply = Runnable { if (!isFinishing) applyOn() }
+        textValue.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(e: android.text.Editable?) {
+                textValue.removeCallbacks(autoApply)
+                inputField.error = null
+                val t = e?.toString()?.trim()?.removePrefix("#").orEmpty()
+                if (t.length == 6 && textValue.hasFocus()) textValue.postDelayed(autoApply, 900)
+            }
+        })
     }
 }

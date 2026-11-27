@@ -94,6 +94,11 @@ class SetupActivity : BaseActivity() {
     private fun forward() {
         if (step == 1) {
             val s = choice ?: return
+            // Parakeet without the models: can't go on, the guide shows how to import them.
+            if (s == LiveChoice.PARAKEET && !Parakeet.available(this)) {
+                showGuideNeeded()
+                return
+            }
             Setup.setLive(this, s != LiveChoice.NO)
             if (s != LiveChoice.NO) Setup.setParakeetEngine(this, s == LiveChoice.PARAKEET)
             else Setup.setTranscribeAfter(this, true)
@@ -166,14 +171,19 @@ class SetupActivity : BaseActivity() {
         guideView = guide
         installer.bindGuide(guide)
         guide.visibility = View.GONE
-        fun choose(t: LiveChoice) {
+        fun choose(t: LiveChoice, fromTap: Boolean = false) {
+            val google = RecorderService.chosenService(this)?.packageName?.startsWith("com.google.") == true
+            // Google: the privacy notice as a dialog, so it can't go unnoticed; "Cancel" keeps the previous choice.
+            if (fromTap && t == LiveChoice.SERVICE && google && choice != LiveChoice.SERVICE) {
+                Setup.googlePrivacyNotice(this, onConfirm = { chooseRef?.invoke(t, false) })
+                return
+            }
             choice = t
             for ((s, valueNum) in tabs) {
                 s.isChecked = valueNum == t
                 s.findViewById<RadioButton>(R.id.radioOpzione).isChecked = valueNum == t
             }
-            // The privacy notice only for Google; and if something is missing, say so.
-            val google = RecorderService.chosenService(this)?.packageName?.startsWith("com.google.") == true
+            // The privacy notice only for Google (it also stays on the page); and if something is missing, say so.
             Motion.reveal(cardNotice, t == LiveChoice.SERVICE && google)
             // Parakeet: the guide to install it, right below the choices (and scrolled into view).
             val showGuide = t == LiveChoice.PARAKEET
@@ -185,6 +195,7 @@ class SetupActivity : BaseActivity() {
             }
             val problem = when {
                 t == LiveChoice.SERVICE && RecorderService.chosenService(this) == null -> R.string.nessun_servizio
+                t == LiveChoice.PARAKEET && !Parakeet.available(this) -> R.string.config_parakeet_serve_pacchetto
                 else -> 0
             }
             note.visibility = if (problem != 0) View.VISIBLE else View.GONE
@@ -196,7 +207,7 @@ class SetupActivity : BaseActivity() {
             v.findViewById<ImageView>(R.id.iconaOpzione).setImageResource(iconRes)
             v.findViewById<TextView>(R.id.titoloOpzione).setText(t)
             v.findViewById<TextView>(R.id.testoOpzione).setText(d)
-            v.setOnClickListener { choose(valueNum) }
+            v.setOnClickListener { choose(valueNum, fromTap = true) }
             contentBox.addView(v)
             tabs.add(v to valueNum)
         }
@@ -204,12 +215,33 @@ class SetupActivity : BaseActivity() {
         option(LiveChoice.SERVICE, R.drawable.ic_auto, R.string.config_vivo_google, R.string.config_vivo_google_desc)
         option(LiveChoice.NO, R.drawable.ic_onda, R.string.config_vivo_no, R.string.config_vivo_no_desc)
         contentBox.addView(guide)
+        chooseRef = { t, tap -> choose(t, tap) }
         choice?.let { choose(it) }
     }
 
-    /** After installing: the guide shows "installed". */
+    /** Used by the Google dialog to complete the choice after "Turn on". */
+    private var chooseRef: ((LiveChoice, Boolean) -> Unit)? = null
+
+    /** After installing: the guide shows "installed" (and the "models missing" note goes away). */
     private fun refreshGuide() {
         guideView?.let { installer.bindGuide(it) }
+        if (step == 1 && choice == LiveChoice.PARAKEET && Parakeet.available(this)) note.visibility = View.GONE
+    }
+
+    /** "Next" with Parakeet but no models: scroll to the guide and make it noticeable. */
+    private fun showGuideNeeded() {
+        val guide = guideView ?: return
+        val scroll = findViewById<ScrollView>(R.id.scorri)
+        note.setText(R.string.config_parakeet_serve_pacchetto)
+        note.visibility = View.VISIBLE
+        guide.post {
+            scroll.smoothScrollTo(0, guide.top + contentBox.top - (16 * resources.displayMetrics.density).toInt())
+            guide.animate().translationX(8 * resources.displayMetrics.density).setDuration(60).withEndAction {
+                guide.animate().translationX(0f).setDuration(240).setInterpolator(Motion.EMPHASIZED).start()
+            }.start()
+        }
+        guide.announceForAccessibility(getString(R.string.config_parakeet_serve_pacchetto))
+        Toast.makeText(this, R.string.config_parakeet_serve_pacchetto, Toast.LENGTH_SHORT).show()
     }
 
     private fun stepCategories() {
