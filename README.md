@@ -212,6 +212,20 @@ Licenses of the models and libraries are in [NOTICE](NOTICE).
 
 ---
 
+## 🕯️ Why "Cera"?
+
+*Cera* is Italian (and Latin) for **wax**, and wax is how people recorded things for a long time.
+
+The Romans took notes on **wax tablets** (*tabulae ceratae*): a thin layer of wax in a wooden frame,
+written on with a stylus and smoothed out to start again. Students used them in class, much like you might use Cera in a lecture.
+
+Centuries later, wax was also where recorded sound first found a home: after the tin foil of the very first phonograph (1877),
+**wax cylinders** became the standard way to record voices, and the first recordings that people could actually keep.
+
+The app's icon is a wax seal: what you record stays sealed on your phone.
+
+---
+
 ## 📄 License
 
 **Cera** is free software: you can use, study, share and improve it.
@@ -231,5 +245,5 @@ Every change was reviewed and tested on a real phone before being published.
 ---
 
 <div align="center">
-  <sub>Made with care, and without the internet permission.</sub>
+  <sub>Trying to make the internet a more friendly place</sub>
 </div>
