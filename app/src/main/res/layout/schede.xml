@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The pill with the Audio / Transcript tabs -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/schede"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/sfondo_schede"
+    android:orientation="horizontal"
+    android:padding="4dp">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/schedaAudio"
+        style="@style/Widget.Registratore.Scheda.Pillola"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/scheda_audio"
+        app:icon="@drawable/ic_onda" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/schedaTesto"
+        style="@style/Widget.Registratore.Scheda.Pillola"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/scheda_trascrizione"
+        app:icon="@drawable/ic_testo" />
+</LinearLayout>

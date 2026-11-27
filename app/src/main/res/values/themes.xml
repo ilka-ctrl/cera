@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Material 3. Light, dark or pure black theme (Settings › Appearance); colors come from the phone
+        wallpaper (Material You) or from a chosen palette (see Appearance.kt). System font (Roboto),
+        standard Material 3 type scale and shapes.
+    -->
+    <style name="Theme.Registratore" parent="Theme.Material3Expressive.DayNight.NoActionBar">
+        <!-- Animated transition between screens (horizontal axis) -->
+        <item name="android:windowAnimationStyle">@style/Animazioni.Finestre</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+
+        <item name="materialCardViewFilledStyle">@style/Widget.Registratore.Scheda</item>
+        <item name="extendedFloatingActionButtonStyle">@style/Widget.Registratore.FabEsteso</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Registratore.Foglio</item>
+    </style>
+
+    <!--
+        Pure black in the dark theme: on OLED screens black pixels are off and use less power.
+        Applied after the colors (Appearance.kt); cards and buttons keep their soft colors.
+    -->
+    <style name="SfondoNero" parent="">
+        <item name="android:colorBackground">@android:color/black</item>
+        <item name="colorSurface">@android:color/black</item>
+        <item name="colorSurfaceContainerLowest">@android:color/black</item>
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+
+    <!-- Shapes (Material 3 scale: 8, 12, 16, 28 dp) -->
+    <style name="Forma.Registratore.Grande" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
+    </style>
+
+    <style name="Forma.Registratore.Media" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+
+    <!-- Filled cards: soft, 24 dp corners -->
+    <style name="Widget.Registratore.Scheda" parent="Widget.Material3.CardView.Filled">
+        <item name="cardCornerRadius">24dp</item>
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+    </style>
+
+    <!-- "Processing in progress" card -->
+    <style name="Widget.Registratore.Scheda.Accento">
+        <item name="cardBackgroundColor">?attr/colorPrimaryContainer</item>
+    </style>
+
+    <!-- Record button: extended FAB, rounded square -->
+    <style name="Widget.Registratore.FabEsteso" parent="Widget.Material3.ExtendedFloatingActionButton.Icon.Primary">
+        <item name="shapeAppearanceOverlay">@style/Forma.Registratore.Media</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <!-- Solid red, like the record button on recorders -->
+        <item name="backgroundTint">@color/rosso_registra</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="iconTint">@android:color/white</item>
+    </style>
+
+    <!-- Large recording FABs (Stop): 28 dp rounded square, like Material 3 large FABs -->
+    <style name="Widget.Registratore.FabGrande" parent="Widget.Material3.FloatingActionButton.Large.Primary">
+        <item name="shapeAppearanceOverlay">@style/Forma.Registratore.Grande</item>
+    </style>
+
+    <style name="Widget.Registratore.FabMedio" parent="Widget.Material3.FloatingActionButton.Secondary">
+        <item name="shapeAppearanceOverlay">@style/Forma.Registratore.Media</item>
+    </style>
+
+    <!-- Folder chips (Material 3 filters) -->
+    <style name="Widget.Registratore.Chip.Filtro" parent="Widget.Material3.Chip.Filter">
+        <item name="chipMinHeight">32dp</item>
+    </style>
+
+    <style name="Widget.Registratore.Chip.Azione" parent="Widget.Material3.Chip.Assist">
+        <item name="chipMinHeight">32dp</item>
+        <item name="chipIconTint">?attr/colorPrimary</item>
+    </style>
+
+    <style name="ThemeOverlay.Registratore.Foglio" parent="ThemeOverlay.Material3.BottomSheetDialog" />
+
+    <!-- "Lecturer", "Contribution" label: a small pill -->
+    <style name="Widget.Registratore.Etichetta" parent="">
+        <item name="android:background">@drawable/sfondo_etichetta</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">3dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelLarge</item>
+    </style>
+
+    <!-- Section subtitle (settings, cards) -->
+    <style name="TitoloSezione">
+        <item name="android:accessibilityHeading">true</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">24dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceTitleSmall</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+    </style>
+
+    <!-- Note below a group of settings -->
+    <style name="NotaSezione">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodySmall</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Spiegazione">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- A tab of the Audio / Transcript pill (the selected one's colors are set by the code) -->
+    <style name="Widget.Registratore.Scheda.Pillola" parent="Widget.Material3.Button.TextButton.Icon">
+        <item name="android:minHeight">44dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">22dp</item>
+        <item name="shapeAppearance">@style/Forma.Registratore.Pillola</item>
+    </style>
+
+    <style name="Forma.Registratore.Pillola" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="Animazioni.Finestre" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/apri_entra</item>
+        <item name="android:activityOpenExitAnimation">@anim/apri_esce</item>
+        <item name="android:activityCloseEnterAnimation">@anim/chiudi_entra</item>
+        <item name="android:activityCloseExitAnimation">@anim/chiudi_esce</item>
+    </style>
+</resources>

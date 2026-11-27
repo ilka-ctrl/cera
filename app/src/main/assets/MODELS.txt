@@ -1,0 +1,3 @@
+Optional: models placed here end up inside the APK (a "complete" build).
+The public build leaves them out: users import the model pack from the app instead.
+See README.md and scripts/download-models.sh.

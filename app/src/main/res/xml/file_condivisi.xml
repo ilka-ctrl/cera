@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <external-files-path name="registrazioni" path="." />
+    <files-path name="interne" path="." />
+    <cache-path name="temporanei" path="." />
+</paths>

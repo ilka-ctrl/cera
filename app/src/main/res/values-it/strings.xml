@@ -1,0 +1,669 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cera</string>
+
+    <!-- Schermata principale -->
+    <string name="tutte">Tutte</string>
+    <string name="cerca">Cerca nelle registrazioni</string>
+    <string name="nessun_risultato">Nessun risultato</string>
+    <string name="aggiungi_preferiti">Aggiungi ai preferiti</string>
+    <string name="togli_preferiti">Togli dai preferiti</string>
+    <string name="modifica_titolo">Rinomina</string>
+    <string name="salva">Salva</string>
+    <string name="nome_non_valido">Nome non valido o già usato</string>
+    <string name="occupata">Elaborazione in corso. Attendi che finisca o annullala</string>
+    <string name="niente_testo">Ancora nessuna trascrizione</string>
+    <string name="nuova_cartella_chip">Nuova cartella</string>
+    <string name="registra">Registra</string>
+    <string name="registra_in">Registra in %1$s</string>
+    <string name="torna_registrazione">Torna alla registrazione</string>
+    <string name="importa">Importa audio o video</string>
+    <string name="impostazioni">Impostazioni</string>
+    <string name="altre_azioni">Altre opzioni</string>
+    <string name="vuoto">Ancora nessuna registrazione
+Tocca Registra per iniziare</string>
+    <string name="senza_trascrizione">Nessuna trascrizione</string>
+    <string name="etichetta_pulito">Audio pulito</string>
+    <string name="nuova_cartella">Nuova cartella</string>
+    <string name="nome_cartella">Nome della cartella</string>
+    <string name="crea">Crea</string>
+    <string name="cartella_non_vuota">Per eliminare «%1$s», prima elimina o sposta le registrazioni che contiene</string>
+    <string name="elimina_cartella_titolo">Eliminare la cartella «%1$s»?</string>
+    <string name="importazione_avviata">Importazione avviata: al termine l\'audio verrà trascritto</string>
+    <string name="permesso_negato">Per registrare serve l\'accesso al microfono</string>
+
+    <!-- Registrazione -->
+    <string name="registrazione">Registrazione</string>
+    <string name="rec">Registrazione in corso</string>
+    <string name="in_ascolto">In ascolto… Il testo compare qui</string>
+    <string name="schermo_spento">Puoi spegnere lo schermo o usare altre app: la registrazione continua</string>
+    <string name="stato_chiusura">Completamento della trascrizione…</string>
+    <string name="ferma">Ferma</string>
+    <string name="metti_in_pausa">Metti in pausa</string>
+    <string name="riprendi">Riprendi</string>
+    <string name="in_pausa">In pausa</string>
+    <string name="notifica_pausa">Registrazione in pausa</string>
+    <string name="indietro">Indietro</string>
+    <string name="canale_notifiche">Registrazione ed elaborazioni</string>
+    <string name="notifica_registrazione">Registrazione in corso</string>
+
+    <!-- Scheda della registrazione -->
+    <string name="ascolta">Ascolta</string>
+    <string name="pausa">Pausa</string>
+    <string name="audio_originale">Originale</string>
+    <string name="audio_pulito">Senza rumore</string>
+    <string name="non_trascritta">Questa registrazione non è ancora trascritta</string>
+    <string name="niente_da_mostrare">Non ci sono né audio né trascrizione</string>
+    <string name="lavoro_in_corso_qui">Elaborazione in corso. Il testo comparirà qui</string>
+    <string name="trascrivi">Trascrivi</string>
+    <string name="trascrivi_di_nuovo">Trascrivi di nuovo</string>
+    <string name="trascrivi_di_nuovo_spiegazione">La trascrizione attuale non va persa: alla fine potrai rileggerla e decidere se conservarla</string>
+    <string name="trascrivi_con">Trascrivi con</string>
+    <string name="motore_parakeet">Parakeet, sul telefono</string>
+    <string name="motore_servizio">Servizio vocale di Google · lento, dura quanto l\'audio</string>
+    <string name="interlocutori">Distingui interlocutori</string>
+    <string name="riduci_rumore">Riduci il rumore di fondo</string>
+    <string name="condividi_testo">Condividi il testo</string>
+    <string name="condividi_audio">Condividi l\'audio</string>
+    <string name="elimina">Elimina</string>
+    <string name="elimina_titolo">Eliminare «%1$s»?</string>
+    <string name="elimina_spiegazione">L\'audio verrà cancellato subito e non si potrà recuperare. Titolo, trascrizione e note restano nel cestino, dove puoi ancora leggerli e condividerli.</string>
+    <string name="annulla">Annulla</string>
+    <string name="chi_parla">Chi parla?</string>
+    <string name="tipo_lezione">Lezione: docente e interventi</string>
+    <string name="tipo_persone">%1$d persone</string>
+    <string name="tipo_automatico">Non so quante</string>
+
+    <!-- Lavori -->
+    <string name="desc_registrazione">Registrazione</string>
+    <string name="desc_importazione">Importazione</string>
+    <string name="desc_trascrizione">Trascrizione</string>
+    <string name="desc_pulizia">Riduzione del rumore</string>
+    <string name="desc_interlocutori">Riconoscimento degli interlocutori</string>
+    <plurals name="lavori_in_coda">
+        <item quantity="one">%1$d lavoro in coda</item>
+        <item quantity="other">%1$d lavori in coda</item>
+    </plurals>
+    <string name="togli_dalla_coda">Togli dalla coda</string>
+    <string name="desc_trascrizione_parakeet">Trascrizione con Parakeet</string>
+    <string name="occupato">Elaborazione in corso. Attendi che finisca o annullala</string>
+    <string name="occupato_dettaglio">%1$s in corso. Attendi che finisca o annullala prima di registrare</string>
+    <string name="annullato">Annullato</string>
+    <string name="importazione_riuscita">Importato: %1$s</string>
+    <string name="importazione_muta">Importato, ma l\'audio risulta muto: %1$s (file: %2$s)</string>
+    <string name="importazione_fallita">Importazione non riuscita: %1$s</string>
+    <string name="trascrizione_riuscita">Trascrizione completata</string>
+    <string name="trascrizione_vuota">Trascrizione completata, ma non è stato riconosciuto parlato</string>
+    <string name="trascrizione_fallita">Trascrizione non riuscita: %1$s</string>
+    <string name="trascrizione_interrotta">Trascrizione interrotta (%1$s). L\'audio continua a essere registrato e potrai trascriverlo dopo</string>
+    <string name="pulizia_riuscita">Audio senza rumore pronto</string>
+    <string name="pulizia_modello_mancante">Manca il modello per ridurre il rumore: installa il pacchetto dei modelli da Impostazioni › Modelli sul telefono</string>
+    <string name="analisi_riuscita">Interlocutori distinti</string>
+    <string name="analisi_niente">Servono audio e trascrizione</string>
+    <string name="analisi_modello_mancante">Manca il modello delle voci: installa il pacchetto dei modelli da Impostazioni › Modelli sul telefono</string>
+    <string name="audio_mancante">File audio non trovato</string>
+    <string name="errore_generico">Errore: %1$s</string>
+    <string name="err_primo_piano">Impossibile avviare il servizio: %1$s</string>
+    <string name="err_microfono">Impossibile usare il microfono. Forse lo sta usando un\'altra app</string>
+    <string name="nessun_servizio">Nessun servizio di riconoscimento vocale installato</string>
+
+    <!-- Impostazioni -->
+    <string name="sezione_servizio">Servizio di riconoscimento vocale</string>
+    <string name="spiegazione_parakeet">I file importati, e le registrazioni da trascrivere di nuovo, li trascrive Parakeet direttamente sul telefono, molto più in fretta (se il modello è presente). Il servizio scelto qui serve per la trascrizione dal vivo.</string>
+    <string name="spiegazione_servizio">Per trascrivere senza internet, scarica l\'italiano offline nelle impostazioni del servizio. Il servizio deve avere il permesso Microfono; il permesso Rete puoi toglierlo.</string>
+    <string name="stato_modelli">Parakeet (trascrizione dei file): %1$s\nModello delle voci: %2$s\nModello per il rumore: %3$s</string>
+    <string name="presente">presente</string>
+    <string name="mancante">mancante</string>
+    <string name="sezione_diagnostica">Diagnostica</string>
+    <string name="opzione_diario">Registra un log di diagnostica</string>
+    <string name="spiegazione_diario">Annota cosa fa l\'app (formati dei file, tempi, errori, arresti improvvisi) per capire i problemi. Non contiene né l\'audio né il testo trascritto, solo informazioni tecniche e i nomi delle registrazioni. Resta sul telefono finché non lo condividi tu. Se è spento non scrive niente.</string>
+    <string name="condividi_diario">Condividi il log</string>
+    <string name="cancella_diario">Cancella il log</string>
+    <string name="dimensione_diario">Dimensione del log: %1$d KB</string>
+    <string name="diario_vuoto">Il log è vuoto. Attivalo e ripeti l\'operazione che non funziona</string>
+    <string name="sezione_file">Dove sono i file</string>
+    <string name="sezione_privacy">Privacy</string>
+    <string name="spiegazione_privacy">L\'app non raccoglie nessun dato: registrazioni e testi restano sul telefono. Solo se per la trascrizione dal vivo usi i servizi di Google, l\'audio potrebbe essere inviato ai server di Google</string>
+
+    <!-- Errori del riconoscimento vocale -->
+    <string name="err_rete">il servizio sta provando a usare internet: controlla che l\'italiano sia scaricato offline</string>
+    <string name="err_audio">errore audio</string>
+    <string name="err_server">errore del servizio</string>
+    <string name="err_client">errore del client</string>
+    <string name="err_nessun_parlato">nessun parlato riconosciuto</string>
+    <string name="err_occupato">servizio occupato</string>
+    <string name="err_permessi">il servizio di riconoscimento non ha il permesso Microfono (Impostazioni › App › servizio › Autorizzazioni)</string>
+    <string name="err_troppe_richieste">troppe richieste</string>
+    <string name="err_disconnesso">servizio disconnesso</string>
+    <string name="err_lingua_non_supportata">questo servizio non supporta l\'italiano</string>
+    <string name="err_lingua_non_disponibile">italiano non disponibile offline: scarica la lingua nelle impostazioni del servizio</string>
+    <string name="err_generico">errore sconosciuto</string>
+    <!-- Tipo di registrazione -->
+    <string name="cosa_registri">Che cosa registri?</string>
+    <string name="nella_cartella">Nella cartella «%1$s»</string>
+    <string name="tipo_reg_lezione">Lezione</string>
+    <string name="tipo_reg_lezione_desc">Distingue docente e interventi, poi comprime l\'audio con la qualità scelta nelle impostazioni</string>
+    <string name="tipo_reg_altro">Altro</string>
+    <string name="tipo_reg_altro_desc">Trascrizione e audio compresso</string>
+    <string name="tipo_reg_intervista">Intervista</string>
+    <string name="tipo_reg_intervista_desc">Audio grezzo ad alta qualità (48 kHz) e una copia senza rumore di fondo</string>
+    <string name="desc_compressione">Compressione dell\'audio</string>
+    <string name="compressione_non_serve">L\'audio non ha bisogno di essere compresso</string>
+    <string name="compressione_riuscita">Audio compresso da %1$d MB a %2$d MB</string>
+
+    <!-- Microfono -->
+    <string name="sezione_microfono">Microfono</string>
+    <string name="spiegazione_microfono">Di solito conviene quello del telefono. Se il microfono scelto non è collegato quando registri, l\'app usa quello del telefono.</string>
+    <string name="mic_telefono">Microfono del telefono (predefinito)</string>
+    <string name="mic_bluetooth">Cuffie Bluetooth</string>
+    <string name="mic_cuffie_filo">Cuffie con il filo</string>
+    <string name="mic_usb">Microfono USB</string>
+    <string name="mic_esterno">Microfono esterno</string>
+    <string name="mic_scollegato">%1$s (non collegato adesso)</string>
+    <string name="mic_nuovo_titolo">Nuovo microfono collegato</string>
+    <string name="mic_nuovo_testo">Hai collegato «%1$s». Quale microfono vuoi usare per registrare?</string>
+    <string name="usa">Usa</string>
+    <string name="lascia_com_e">Lascia com\'è</string>
+    <string name="mic_avviso_titolo">Microfono delle cuffie</string>
+    <string name="mic_avviso_testo">Con il microfono delle cuffie Bluetooth le cuffie passano alla modalità \"telefonata\":\n\n• l\'audio registrato ha una qualità più bassa (8–16 kHz), quindi anche la trascrizione può peggiorare;\n• mentre registri, quello che ascolti in cuffia si sente peggio;\n• consuma più batteria delle cuffie.\n\nVa bene per un\'intervista con il microfono vicino alla bocca; per una lezione è meglio il microfono del telefono.</string>
+    <string name="usa_comunque">Usa comunque</string>
+
+    <!-- Tipi (impostazioni) -->
+    <string name="sezione_tipi">Lezione, altro, intervista</string>
+    <string name="spiegazione_tipi">Quando premi Registra scegli il tipo.\n• Lezione: docente e interventi distinti in automatico, audio compresso.\n• Altro: audio compresso, senza interlocutori.\n• Intervista: audio grezzo a 48 kHz più una copia senza rumore di fondo.\nCosa succede ai file importati lo scegli nella sezione Importazione. L\'audio compresso si ascolta e si può trascrivere di nuovo come gli altri.</string>
+
+    <!-- Cestino -->
+    <string name="cestino">Cestino</string>
+    <string name="spiegazione_cestino">Qui finiscono le registrazioni che elimini. L\'audio è già stato cancellato, ma titolo, trascrizione e note restano: puoi ancora leggerli o condividerli. Il cestino non si svuota mai da solo.</string>
+    <string name="cestino_vuoto">Il cestino è vuoto</string>
+    <string name="svuota">Svuota cestino</string>
+    <string name="svuota_cestino_titolo">Svuotare il cestino?</string>
+    <string name="eliminata_il">Eliminata il %1$s</string>
+    <string name="elimina_per_sempre">Elimina definitivamente</string>
+    <string name="elimina_per_sempre_testo">Titolo, trascrizione e note di questa registrazione verranno cancellati. Non si può annullare.</string>
+    <string name="chiudi">Chiudi</string>
+
+    <!-- Cartelle -->
+    <string name="cartelle">Cartelle</string>
+    <string name="cartelle_sottotitolo">Tocca una cartella per aprirla</string>
+    <plurals name="n_registrazioni">
+        <item quantity="one">%1$d registrazione</item>
+        <item quantity="other">%1$d registrazioni</item>
+    </plurals>
+    <string name="apri_cartella">Apri</string>
+    <string name="scegli_emoji">Scegli un\'emoji</string>
+    <string name="emoji_per">Emoji per «%1$s»</string>
+    <string name="oppure_scrivi_emoji">Oppure scrivila con la tastiera</string>
+    <string name="togli_emoji">Togli l\'emoji</string>
+    <string name="rinomina_cartella">Rinomina cartella</string>
+    <string name="rinomina_cartella_spiegazione">Le registrazioni con il titolo automatico («data ora - %1$s») prendono il nuovo nome. Quelle con un titolo tuo restano com\'erano</string>
+    <string name="nome_cartella_non_valido">Nome non valido o già usato da un\'altra cartella</string>
+    <string name="elimina_cartella">Elimina cartella</string>
+    <string name="cartella_non_vuota_breve">Solo quando è vuota</string>
+
+    <!-- Condivisione verso l\'app -->
+    <string name="condividi_verso_app">Estrai l\'audio e trascrivi</string>
+    <string name="condivisione_ricevuta">Ricevuto: sto estraendo l\'audio</string>
+    <string name="condivisione_ricevuta_in">Ricevuto: l\'audio va in «%1$s»</string>
+
+    <!-- v1.3: interlocutori, modalità Lezione, spostare, cronologia -->
+    <string name="togli_interlocutori">Togli gli interlocutori</string>
+    <string name="togli_interlocutori_spiegazione">Le etichette (Docente, Intervento…) vengono rimosse. Testo e tempi restano e puoi ricalcolarle quando vuoi</string>
+    <string name="togli">Togli</string>
+    <string name="interlocutori_tolti">Interlocutori tolti</string>
+    <string name="opzione_lezione">Proponi la modalità Lezione</string>
+    <string name="spiegazione_opzione_lezione">Se la disattivi, toccando Registra scegli solo tra Altro e Intervista. Puoi distinguere gli interlocutori anche dopo, dalla scheda della registrazione</string>
+    <string name="sposta_in">Sposta</string>
+    <string name="sposta_sottotitolo">%1$s · il nome della cartella nel titolo cambia di conseguenza</string>
+    <string name="cartella_attuale">Cartella attuale</string>
+    <string name="nessuna_cartella">Nessuna cartella</string>
+    <string name="nessuna_cartella_desc">Il nome della cartella viene tolto dal titolo</string>
+    <string name="spostata_in">Spostata in %1$s</string>
+    <string name="spostamento_non_riuscito">Spostamento non riuscito</string>
+    <string name="cronologia">Cronologia trascrizioni</string>
+    <string name="cronologia_sottotitolo">Trascrizioni precedenti che hai conservato</string>
+    <plurals name="n_versioni">
+        <item quantity="one">%d trascrizione precedente</item>
+        <item quantity="other">%d trascrizioni precedenti</item>
+    </plurals>
+    <string name="vecchia_titolo">Trascrizione precedente</string>
+    <string name="vecchia_spiegazione">Hai trascritto di nuovo. Vuoi conservare la trascrizione precedente (%1$s)?</string>
+    <string name="vedi">Vedi</string>
+    <string name="conserva">Conserva</string>
+    <string name="ripristina">Ripristina</string>
+    <string name="vecchia_conservata">Conservata nella cronologia</string>
+    <string name="elimina_versione_titolo">Eliminare questa trascrizione?</string>
+    <string name="elimina_versione_spiegazione">La trascrizione del %1$s verrà eliminata definitivamente</string>
+    <string name="versione_ripristinata">Trascrizione ripristinata. Quella sostituita è nella cronologia</string>
+    <string name="ripristino_non_riuscito">Ripristino non riuscito</string>
+    <string name="trascrizione_riuscita_vecchia">Trascrizione completata. Apri la registrazione per decidere cosa fare di quella precedente</string>
+    <string name="trascrizione_vuota_tenuta">Nessun parlato riconosciuto. La trascrizione precedente non è cambiata</string>
+    <string name="motore_nome_parakeet">Parakeet</string>
+    <string name="motore_nome_google">Google</string>
+    <string name="motore_nome_dal_vivo">Google, dal vivo</string>
+
+    <!-- v1.4: note, rinomina durante la registrazione, nuova grafica -->
+    <string name="nav_registrazioni">Registrazioni</string>
+    <string name="nav_preferiti">Preferiti</string>
+    <string name="nav_cartelle">Cartelle</string>
+    <string name="altre_opzioni">Altre opzioni</string>
+    <string name="cancella_ricerca">Cancella la ricerca</string>
+    <string name="cerca_cartelle">Cerca nelle cartelle</string>
+    <string name="importa_desc">Anche video: l\'audio viene estratto</string>
+    <string name="vuoto_preferiti">Nessun preferito\nTocca la stella di una registrazione per trovarla qui</string>
+    <string name="vuoto_cartella">Questa cartella è vuota\nTocca Registra per aggiungere una registrazione</string>
+    <string name="nessuna_cartella_trovata">Nessuna cartella trovata</string>
+    <string name="nuova_cartella_desc">Per raggruppare le registrazioni</string>
+    <string name="stato_in_registrazione">In registrazione</string>
+    <string name="stato_in_elaborazione">In elaborazione</string>
+    <string name="in_elaborazione_aspetta">La registrazione è in elaborazione. Riprova quando ha finito</string>
+    <string name="cartella_in_elaborazione">Una registrazione di questa cartella è in elaborazione. Riprova quando ha finito</string>
+    <string name="note">Note</string>
+    <string name="nota">Nota</string>
+    <string name="nuova_nota">Nuova nota</string>
+    <string name="modifica_nota">Modifica nota</string>
+    <string name="aggiungi_nota">Aggiungi nota</string>
+    <string name="aggiungi">Aggiungi</string>
+    <string name="nessuna_nota">Nessuna nota</string>
+    <string name="note_vuote">Appunti, domande, cose da ricordare. Puoi aggiungerle anche mentre registri</string>
+    <string name="nota_al_minuto">Al minuto %1$s</string>
+    <plurals name="n_note">
+        <item quantity="one">%d nota</item>
+        <item quantity="other">%d note</item>
+    </plurals>
+    <string name="posizione_audio">Posizione nell\'audio</string>
+    <string name="indietro_10">Indietro di 10 secondi</string>
+    <string name="avanti_10">Avanti di 10 secondi</string>
+    <string name="sezione_aspetto">Aspetto</string>
+    <string name="tema">Tema</string>
+    <string name="tema_automatico">Automatico</string>
+    <string name="tema_chiaro">Chiaro</string>
+    <string name="tema_scuro">Scuro</string>
+    <string name="nero_assoluto">Nero assoluto</string>
+    <string name="nero_assoluto_spiegazione">Nel tema scuro usa lo sfondo nero: sugli schermi OLED consuma meno batteria</string>
+    <string name="colori">Colori</string>
+    <string name="colore_sfondo">Dallo sfondo del telefono</string>
+    <string name="colore_viola">Viola</string>
+    <string name="colore_blu">Blu</string>
+    <string name="colore_azzurro">Azzurro</string>
+    <string name="colore_verde">Verde</string>
+    <string name="colore_lime">Lime</string>
+    <string name="colore_giallo">Giallo</string>
+    <string name="colore_arancione">Arancione</string>
+    <string name="colore_rosso">Rosso</string>
+    <string name="colore_rosa">Rosa</string>
+    <string name="colore_marrone">Marrone</string>
+    <string name="colore_grigio">Grigio</string>
+    <!-- v1.5: ponte con l'Agenda -->
+    <string name="ponte_non_trovata">Registrazione non trovata. Forse è stata eliminata</string>
+
+    <!-- Unione -->
+    <string name="unisci">Unisci a un\'altra</string>
+    <string name="unisci_con">Unisci con</string>
+    <string name="unisci_nessuna">Non ci sono altre registrazioni da unire</string>
+    <string name="unisci_titolo">Unire le registrazioni?</string>
+    <string name="unisci_con_titolo">Unisci a «%1$s»</string>
+    <string name="unisci_con_spiegazione">Scegli l\'altra parte. Vengono messe in ordine di orario, con trascrizioni e note</string>
+    <string name="unisci_stessa_cartella">Nella stessa cartella</string>
+    <string name="unisci_altre">Altre registrazioni</string>
+    <string name="unisci_tutte">Registrazioni</string>
+    <string name="unisci_prima">Prima</string>
+    <string name="unisci_dopo">Dopo</string>
+    <string name="unisci_risultato">Una registrazione sola · %1$s</string>
+    <string name="unisci_cestino">«%1$s» andrà nel cestino: da lì potrai ancora leggerne e condividerne il testo</string>
+    <string name="unisci_conferma">Unisci</string>
+    <string name="unione_in_corso">Unione in corso…</string>
+    <string name="unione_fatta">Registrazioni unite</string>
+    <string name="unione_non_riuscita">Unione non riuscita: %1$s</string>
+
+    <!-- Schede Audio / Trascrizione -->
+    <string name="scheda_audio">Audio</string>
+    <string name="scheda_trascrizione">Trascrizione</string>
+    <string name="onda_calcolo">Calcolo della forma d\'onda…</string>
+    <string name="onda_non_disponibile">Forma d\'onda non disponibile</string>
+
+    <!-- Correzione di chi parla (modalità lezione) -->
+    <string name="correggi_chi_parla">Chi parla qui?</string>
+    <string name="correggi_docente">Il docente</string>
+    <string name="correggi_intervento">Un intervento</string>
+    <string name="correggi_gia">Indicato adesso</string>
+    <string name="correzione_imparata">Corretto. Ho ricontrollato anche il resto della registrazione</string>
+    <string name="correzione_solo_qui">Corretto solo questo paragrafo. Rifai «Distingui interlocutori» per far imparare l\'app dalla correzione</string>
+    <string name="correzione_non_riuscita">Correzione non riuscita</string>
+    <string name="voce_docente_dimentica">Dimentica la voce del docente</string>
+    <string name="voce_docente_dimenticata">Voce del docente dimenticata per questa cartella</string>
+    <string name="voce_docente_spiegazione">L\'app la impara lezione dopo lezione. Toglila se cambia docente</string>
+
+    <!-- Tipo di registrazione dopo la fine -->
+    <string name="cambia_tipo">Cambia tipo</string>
+    <string name="cambia_tipo_spiegazione">L\'audio e gli interlocutori si adeguano, come se fosse stata registrata così</string>
+    <string name="cambia_in_lezione">Docente e interventi, audio compresso</string>
+    <string name="cambia_in_altro">Audio compresso, senza interlocutori</string>
+    <string name="cambia_in_intervista">Audio non compresso e copia senza rumore. Resta alla qualità con cui è stato registrato</string>
+    <string name="tipo_attuale">Tipo attuale</string>
+    <string name="tipo_cambiato">Tipo cambiato: l\'audio viene preparato</string>
+    <string name="quante_persone">Chi parla nell\'intervista?</string>
+    <string name="persone_nessuna_desc">Solo la trascrizione, senza nomi</string>
+    <string name="persone_automatico_desc">L\'app capisce da sola quante persone ci sono</string>
+    <string name="persone_automatico">Riconosci da solo</string>
+    <string name="persone_numero">Indico quante sono</string>
+    <string name="persone_numero_desc">Più preciso, se lo sai</string>
+    <string name="persone_meno">Una persona in meno</string>
+    <string name="persone_piu">Una persona in più</string>
+    <string name="persone_nessuna">Non distinguere</string>
+    <string name="desc_conversione">Preparazione dell\'audio</string>
+    <string name="conversione_non_serve">L\'audio è già pronto</string>
+    <string name="conversione_riuscita">Audio pronto per essere compresso</string>
+    <string name="conversione_riuscita_grezzo">Audio salvato non compresso</string>
+    <string name="conversione_non_riuscita">Preparazione dell\'audio non riuscita</string>
+    <string name="analisi_saltata">Nessuna trascrizione: interlocutori non cercati</string>
+
+    <!-- Trascrizione dal vivo e lingua -->
+    <string name="sezione_trascrizione">Trascrizione</string>
+    <string name="opzione_dal_vivo">Trascrivi mentre registri</string>
+    <string name="spiegazione_dal_vivo">Se la spegni, mentre registri vedi solo la forma d\'onda. Le trascrizioni già fatte restano</string>
+    <string name="opzione_trascrivi_dopo">Trascrivi quando finisci</string>
+    <string name="spiegazione_trascrivi_dopo">Senza la trascrizione dal vivo, l\'app trascrive la registrazione appena la fermi (con Parakeet, se c\'è). Puoi farlo anche dopo con «Trascrivi di nuovo»</string>
+    <string name="lingua_titolo">Lingua del riconoscimento</string>
+    <string name="lingua_scelta">Lingua: %1$s</string>
+    <string name="spiegazione_lingua">Vale per la trascrizione dal vivo e per il servizio di Google. Parakeet non accetta una lingua: la riconosce da solo, tra 25 lingue europee</string>
+    <string name="versione_in_uso">In uso · %1$s</string>
+    <string name="versione_in_uso_desc">La trascrizione che vedi adesso</string>
+    <string name="versione_da_decidere">Da decidere</string>
+    <string name="continua">Continua</string>
+
+    <!-- Colori -->
+    <string name="material_you">Material You</string>
+    <string name="material_you_spiegazione">Usa i colori del sistema, presi dallo sfondo del telefono</string>
+    <string name="colore_tema">Colore tema</string>
+    <string name="colore_tema_spiegazione">Scegli il colore da cui nasce la tavolozza dell\'app</string>
+    <string name="colore_esadecimale">Colore esadecimale</string>
+    <string name="applica_colore">Usa questo colore</string>
+    <string name="colore_non_valido">Scrivilo come #RRGGBB, per esempio #6750A4</string>
+
+    <!-- Modifica dell'audio -->
+    <string name="modifica_audio">Modifica audio</string>
+    <string name="modifica_audio_desc">Taglia, dividi, togli i silenzi, pulisci il suono</string>
+    <string name="selezione_da_a">Selezione: %1$s – %2$s (%3$s)</string>
+    <string name="selezione_suggerimento">Trascina sull\'onda per selezionare un tratto. Con due dita ingrandisci</string>
+    <string name="inizio_qui">Inizio qui</string>
+    <string name="fine_qui">Fine qui</string>
+    <string name="riproduci">Riproduci</string>
+    <string name="sezione_taglio">Taglio</string>
+    <string name="sezione_pulizia">Pulizia del suono</string>
+    <string name="sezione_volume">Volume</string>
+    <string name="sezione_annulla">Annulla</string>
+    <string name="mod_elimina">Elimina la selezione</string>
+    <string name="mod_elimina_desc">Toglie il tratto selezionato; il resto si unisce</string>
+    <string name="mod_elimina_conferma">Vengono tolti %1$s di audio, con la trascrizione di quel tratto. Le note restano, al punto del taglio</string>
+    <string name="mod_tieni">Tieni solo la selezione</string>
+    <string name="mod_tieni_desc">Toglie tutto il resto</string>
+    <string name="mod_tieni_conferma">Resta solo il tratto selezionato, con la sua trascrizione e le sue note</string>
+    <string name="mod_dividi">Dividi in due qui</string>
+    <string name="mod_dividi_desc">Al punto di ascolto: la seconda parte diventa una registrazione a sé</string>
+    <string name="mod_dividi_conferma">La registrazione viene divisa a %1$s. La seconda parte, con la sua trascrizione e le sue note, diventa una registrazione nuova nella stessa cartella. Le due parti partono dalla versione modificata (se c\'è) e diventano i loro nuovi originali</string>
+    <string name="mod_dividi_punto">Tocca l\'onda nel punto in cui dividere (non all\'inizio o alla fine)</string>
+    <string name="mod_silenzi">Accorcia i silenzi</string>
+    <string name="mod_silenzi_desc">Le pause lunghe diventano di mezzo secondo</string>
+    <string name="silenzi_spiegazione">Le pause più lunghe di così (dove il volume resta molto sotto la voce) vengono accorciate a mezzo secondo</string>
+    <string name="silenzi_soglia">Pause oltre %1$s s</string>
+    <string name="silenzi_stima">Pause oltre %1$s s · circa %2$s in meno</string>
+    <string name="silenzi_niente">Non ci sono silenzi lunghi da accorciare</string>
+    <string name="silenzi_fatti">Silenzi accorciati: %1$s in meno</string>
+    <string name="mod_rumore">Riduci il rumore</string>
+    <string name="mod_rumore_desc">Toglie il rumore di fondo usando il profilo salvato</string>
+    <string name="mod_rumore_senza_profilo">Prima crea un profilo: seleziona un tratto di solo rumore e usa la voce qui sotto</string>
+    <string name="mod_profilo">Usa la selezione come profilo del rumore</string>
+    <string name="mod_profilo_desc">Seleziona 1-3 secondi in cui c\'è solo il rumore (nessuno parla)</string>
+    <string name="profilo_in_corso">Creazione del profilo…</string>
+    <string name="mod_penna">Riduci il rumore della penna</string>
+    <string name="mod_penna_desc">Abbassa i colpetti e i graffi brevi della penna sul quaderno, senza toccare la voce</string>
+    <string name="mod_passa_alto">Filtro passa-alto</string>
+    <string name="mod_passa_alto_desc">Toglie i rumori bassi: colpi sul banco, ronzio, traffico</string>
+    <string name="mod_compressore">Compressore</string>
+    <string name="mod_compressore_desc">Avvicina il volume delle voci vicine e lontane</string>
+    <string name="mod_normalizza">Normalizza</string>
+    <string name="mod_normalizza_desc">Porta il volume al massimo senza distorcere</string>
+    <string name="mod_amplifica">Amplifica</string>
+    <string name="mod_amplifica_desc">Alza o abbassa il volume di quanto vuoi</string>
+    <string name="mod_eq">Equalizzatore per la voce</string>
+    <string name="mod_eq_desc">Voce più chiara: meno rimbombo, consonanti più nitide</string>
+    <string name="mod_annulla">Annulla l\'ultima modifica</string>
+    <string name="mod_annulla_desc">Rimette l\'audio e la trascrizione com\'erano prima</string>
+    <string name="mod_annulla_conferma">La registrazione torna com\'era prima dell\'ultima modifica</string>
+    <string name="mod_si_annulla">Potrai annullare questa modifica (solo l\'ultima).</string>
+    <string name="effetto_conferma">L\'effetto viene applicato a tutta la registrazione. Dura qualche minuto per le lezioni lunghe</string>
+    <string name="modifica_in_corso">Modifica in corso: la vedi nella registrazione</string>
+    <string name="db">%1$s dB</string>
+    <string name="modifica_fatta">Audio modificato: ora dura %1$s</string>
+    <string name="divisione_fatta">Divisa: la seconda parte è «%1$s»</string>
+    <string name="effetto_fatto">Effetto applicato</string>
+    <string name="modifica_annullata">Modifica annullata</string>
+    <string name="profilo_mancante">Non c\'è un profilo del rumore: crealo da Modifica audio</string>
+    <string name="profilo_creato">Profilo del rumore salvato</string>
+    <string name="desc_modifica">Modifica dell\'audio</string>
+    <string name="desc_effetto">Applicazione dell\'effetto</string>
+    <string name="desc_profilo">Creazione del profilo del rumore</string>
+    <string name="desc_annulla_modifica">Ripristino</string>
+
+    <!-- Riascolto: velocità, segni, statistiche -->
+    <string name="velocita">Velocità di ascolto</string>
+    <string name="nota_senza_testo">Nota senza testo</string>
+    <string name="segna">Segna</string>
+    <string name="segno">Segno</string>
+    <string name="segno_n">Segno %1$d</string>
+    <string name="segnato_a">Segnato a %1$s</string>
+    <string name="scrivi">Scrivi</string>
+    <string name="statistiche_volume">Statistiche del volume</string>
+    <string name="stat_voce">Volume della voce</string>
+    <string name="stat_rumore">Rumore di fondo</string>
+    <string name="stat_rapporto">Voce sopra il rumore</string>
+    <string name="stat_massimo">Punto più forte</string>
+    <string name="stat_parlato">Tempo con qualcuno che parla</string>
+    <string name="stat_silenzi">Pause lunghe (in tutto)</string>
+    <string name="stat_pausa">Pausa più lunga</string>
+    <string name="stat_saturati">Tratti saturati</string>
+    <string name="stat_nessuno">Nessuno</string>
+    <string name="consiglio_basso">Volume basso: prova «Normalizza» o «Compressore» in Modifica audio</string>
+    <string name="consiglio_rumore">Molto rumore di fondo: prova «Riduci il rumore» (con un profilo) o il filtro passa-alto</string>
+    <string name="consiglio_silenzi">Molte pause lunghe: «Accorcia i silenzi» la rende più breve da riascoltare</string>
+    <string name="consiglio_saturato">In alcuni punti il volume era troppo alto e il suono si è rovinato</string>
+    <string name="ok">OK</string>
+
+    <!-- Esportazione -->
+    <string name="esporta">Esporta</string>
+    <string name="esporta_formato">Formato</string>
+    <string name="formato_opus">Opus</string>
+    <string name="formato_m4a">M4A</string>
+    <string name="formato_wav">WAV</string>
+    <string name="formato_opus_desc">.ogg · il più piccolo a parità di qualità</string>
+    <string name="formato_m4a_desc">.m4a (AAC) · si apre ovunque, anche su iPhone</string>
+    <string name="formato_wav_desc">.wav · senza compressione, file grandi</string>
+    <string name="qualita_audio">Qualità audio</string>
+    <string name="qualita_risparmio">Risparmio</string>
+    <string name="qualita_normale">Normale</string>
+    <string name="qualita_alta">Alta</string>
+    <string name="esporta_parti">Dividi in parti con le note</string>
+    <string name="esporta_parti_n">%1$d parti: una da ogni nota alla successiva, col testo della nota nel nome</string>
+    <string name="esporta_parti_nessuna">Aggiungi delle note per dividere l\'audio in parti</string>
+    <string name="esportazione_in_corso">Esportazione…</string>
+    <string name="esportazione_non_riuscita">Esportazione non riuscita: %1$s</string>
+    <plurals name="esportati_n">
+        <item quantity="one">%1$d file pronto</item>
+        <item quantity="other">%1$d file pronti</item>
+    </plurals>
+    <string name="esportati_dimensione">Circa %1$d MB, con titolo, materia, data e trascrizione dentro il file</string>
+    <string name="salva_in_cartella">Salva in una cartella</string>
+    <plurals name="salvati_n">
+        <item quantity="one">%1$d file salvato</item>
+        <item quantity="other">%1$d file salvati</item>
+    </plurals>
+
+    <!-- Impostazioni audio -->
+    <string name="sezione_audio">Audio</string>
+    <string name="qualita_spiegazione">Si registra sempre a 48 kHz; poi l\'audio viene compresso a %1$d kbps (circa %2$d MB all\'ora). Vale per le prossime registrazioni</string>
+    <string name="formato_spiegazione">Opus suona meglio a parità di dimensione; M4A si apre con più programmi</string>
+    <string name="sezione_profilo_rumore">Profilo del rumore</string>
+    <string name="profilo_nessuno">Nessun profilo salvato</string>
+    <string name="profilo_da">Da «%1$s» · %2$s s · %3$s</string>
+    <string name="profilo_spiegazione">Il "suono" del rumore di fondo (proiettore, ventilazione…). Per crearlo: apri una registrazione › ⋮ › Modifica audio, seleziona un tratto in cui c\'è solo rumore e scegli «Usa la selezione come profilo del rumore»</string>
+    <string name="riduzione_db">Riduzione: %1$d dB</string>
+    <string name="riduzione_spiegazione">Quanto abbassare il rumore. Valori alti lo tolgono di più ma la voce può diventare un po\' "metallica"</string>
+    <string name="profilo_cancella">Cancella il profilo</string>
+    <string name="condividi">Condividi</string>
+
+    <!-- Versioni dell'audio e duplicazione -->
+    <string name="audio_modificata">Modificata</string>
+    <string name="montaggio_su_modificata">%1$s · versione modificata</string>
+    <string name="montaggio_su_originale">%1$s · l\'originale resta com\'è</string>
+    <string name="duplica">Duplica</string>
+    <string name="duplicazione_in_corso">Copia in corso…</string>
+    <string name="duplicata">Creata «%1$s»</string>
+    <string name="versioni_audio">Versioni dell\'audio</string>
+    <string name="versioni_spiegazione">Puoi eliminare le versioni che non ti servono per liberare spazio</string>
+    <string name="versioni_solo_originale">Quando modifichi l\'audio, l\'originale resta e si aggiunge la versione «Modificata»</string>
+    <string name="versione_dimensione">%1$s MB</string>
+    <string name="pulita_da_originale">dall\'originale</string>
+    <string name="pulita_da_modificata">dalla modificata</string>
+    <string name="elimina_versione">Elimina «%1$s»</string>
+    <string name="versione_eliminata">«%1$s» eliminata</string>
+    <string name="elimina_originale_spiegazione">Resta solo la versione modificata, che diventa la nuova originale. Non si potranno più recuperare le parti tagliate né annullare l\'ultima modifica.</string>
+    <string name="elimina_modificata_spiegazione">Tutte le modifiche all\'audio vengono perse e si torna all\'originale. Trascrizione e note tornano ai tempi dell\'originale (il testo delle parti tagliate resta tolto).</string>
+    <string name="elimina_pulita_spiegazione">La copia senza rumore viene eliminata. Si può rifare quando serve con «Riduci il rumore».</string>
+    <string name="elimina_anche_pulita">Viene eliminata anche la versione «Senza rumore», perché ha i tempi di questa versione.</string>
+
+    <!-- Impostazioni riorganizzate -->
+    <string name="sezione_registrazione">Registrazione</string>
+    <string name="spiegazione_categorie">Quando premi Registra scegli tra le categorie attive. Se ne lasci attiva una sola, la registrazione parte subito senza chiedere</string>
+    <string name="categoria_lezione_desc">Distingue il docente dagli interventi. Audio compresso</string>
+    <string name="categoria_altro_desc">Riunioni, appunti vocali, qualsiasi cosa. Audio compresso</string>
+    <string name="categoria_intervista_desc">Audio ad alta qualità, interlocutori e una copia senza rumore di fondo</string>
+    <string name="categoria_almeno_una">Almeno una categoria deve restare attiva</string>
+    <string name="dal_vivo_desc">La registrazione viene trascritta mentre la fai: quando finisci il testo è già pronto, senza aspettare</string>
+    <string name="servizio_riconoscimento">Servizio di riconoscimento</string>
+    <string name="trascrivi_dopo_desc">Appena fermi la registrazione, la trascrive Parakeet sul telefono</string>
+    <string name="nota_senza_dal_vivo">Mentre registri vedi solo la forma d\'onda. La trascrizione, alla fine o quando la chiedi tu, viene eseguita con Parakeet sul telefono</string>
+    <string name="sezione_modelli">Modelli sul telefono</string>
+    <string name="spiegazione_modelli">Lavorano senza internet, direttamente sul telefono</string>
+    <string name="modello_parakeet">Parakeet (NVIDIA)</string>
+    <string name="modello_parakeet_desc">Trascrive sul telefono, senza internet. Lo usano i file importati (se «Trascrivi» è attivo in Importazione), il pulsante «Trascrivi», la fine di una registrazione e, se lo scegli, la trascrizione dal vivo. Riconosce da solo 25 lingue europee</string>
+    <string name="modello_voci">Riconoscimento delle voci</string>
+    <string name="modello_voci_desc">Distingue chi parla: docente, interventi, persone dell\'intervista</string>
+    <string name="modello_rumore">Riduzione del rumore</string>
+    <string name="modello_rumore_desc">Crea la versione «Senza rumore» dell\'audio</string>
+    <string name="formato_compressione">Formato</string>
+    <string name="diario_desc">Annota cosa fa l\'app (tempi, errori), senza audio né testo. Resta sul telefono finché non lo condividi tu</string>
+    <string name="sezione_informazioni">Informazioni</string>
+    <string name="rifai_configurazione">Configurazione iniziale</string>
+    <string name="rifai_configurazione_desc">Rifai le scelte del primo avvio</string>
+    <string name="versione_app">Versione</string>
+
+    <!-- Avviso privacy della trascrizione di Google -->
+    <string name="privacy_google_titolo">Privacy: l\'audio passa a Google</string>
+    <string name="privacy_google_testo">Con il riconoscimento vocale di Google, l\'audio della registrazione viene elaborato dall\'app Google (o da Speech Services by Google), non da Cera. Se quell\'app ha accesso a internet, l\'audio può essere inviato ai server di Google ed è soggetto alle sue regole sulla privacy. Per tenerlo sul telefono scarica la lingua per l\'uso offline e togli all\'app di Google il permesso Rete. In alternativa scegli «Sì, sul telefono»: l\'audio non esce mai dal dispositivo.</string>
+    <string name="attiva">Attiva</string>
+
+    <!-- Configurazione iniziale -->
+    <string name="avanti">Avanti</string>
+    <string name="inizia">Inizia</string>
+    <string name="config_benvenuto">Benvenuto</string>
+    <string name="config_benvenuto_testo">Registra lezioni, interviste e tutto quello che vuoi.</string>
+    <string name="config_si_cambia_dopo">Potrai cambiare tutto quando vuoi nelle impostazioni</string>
+    <string name="config_trascrizione">Trascrivere mentre registri?</string>
+    <string name="config_trascrizione_testo">Se la registrazione viene trascritta mentre la fai, il testo è pronto appena finisci, senza aspettare. Altrimenti viene trascritta dopo</string>
+    <string name="config_categorie">Cosa registri?</string>
+    <string name="config_categorie_testo">Attiva le categorie che ti servono. Ognuna tratta l\'audio in modo diverso</string>
+    <string name="config_una_categoria">Una sola categoria: premendo Registra si parte subito come «%1$s»</string>
+    <string name="config_piu_categorie">Premendo Registra sceglierai tra queste</string>
+    <string name="consenso_titolo">Rispetta la privacy delle persone</string>
+    <string name="consenso_testo">Registra le persone solo dopo averle informate e aver ottenuto il loro consenso, e usa le registrazioni nel rispetto della loro privacy.</string>
+    <string name="nota_dal_vivo_parakeet">Parakeet trascrive frase per frase sul telefono: l\'audio non esce dal dispositivo. Usa più batteria. Anche i file importati e «Trascrivi» usano Parakeet</string>
+    <string name="nota_dal_vivo_google">Per non mandare l\'audio in rete: scarica la lingua offline nelle impostazioni del servizio di Google e togligli il permesso Rete. I file importati e «Trascrivi» usano Parakeet, sul telefono</string>
+    <string name="nota_dal_vivo_servizio">Il servizio scelto riceve l\'audio mentre registri. I file importati e «Trascrivi» usano Parakeet, sul telefono</string>
+    <string name="chi_trascrive">Chi trascrive</string>
+    <string name="config_vivo_parakeet">Sì, sul telefono</string>
+    <string name="config_vivo_parakeet_desc">Parakeet trascrive frase per frase. L\'audio non esce dal telefono; usa un po\' più di batteria</string>
+    <string name="config_vivo_google">Sì, con un servizio di riconoscimento</string>
+    <string name="config_vivo_google_desc">Il riconoscimento vocale di Google o un altro servizio di riconoscimento installato. Le parole compaiono subito</string>
+    <string name="config_vivo_no">Non trascrivere dal vivo</string>
+    <string name="config_vivo_no_desc">Mentre registri vedi solo la forma d\'onda. Il testo viene preparato appena finisci, o quando lo chiedi tu</string>
+    <string name="err_parakeet_dal_vivo">Parakeet non è installato: installalo da Impostazioni › Modelli sul telefono</string>
+    <string name="modifica_quale">Quale versione vuoi modificare?</string>
+    <string name="preparazione">Preparazione…</string>
+    <string name="apri_cartella_desc">Tocca per aprirla nell\'app File (sola lettura)</string>
+    <string name="cartella_non_apribile">Non trovo un\'app per sfogliare i file. Apri l\'app File e cerca «Cera» nel menu laterale</string>
+    <string name="cartella_sommario">Registrazioni e trascrizioni</string>
+    <string name="cestino_vuoto_spiegazione">Quando elimini una registrazione, qui restano il titolo, la trascrizione e le note.</string>
+    <string name="cestino_cartella">Cartella: %1$s</string>
+    <string name="cestino_con_interlocutori">Con interlocutori</string>
+    <string name="cestino_senza_trascrizione">Nessuna trascrizione: resta solo il titolo</string>
+    <string name="cestino_leggi">Leggi la trascrizione</string>
+    <string name="cestino_leggi_note">Leggi trascrizione e note</string>
+    <string name="a11y_caricamento">Caricamento in corso</string>
+    <string name="a11y_posizione">%1$s di %2$s</string>
+    <string name="a11y_selezione">Selezione da %1$s a %2$s</string>
+    <string name="a11y_altre_azioni">Altre azioni</string>
+    <string name="a11y_azioni">Mostra le azioni</string>
+    <string name="a11y_opzioni_cartella">Opzioni della cartella</string>
+    <string name="a11y_ascolta_da_qui">Ascolta da qui</string>
+    <string name="a11y_correggi_chi_parla">Correggi chi parla</string>
+    <string name="a11y_chi_parla">Chi parla: %1$s</string>
+    <string name="a11y_riduzione">Quanto ridurre il rumore</string>
+    <string name="a11y_preferito">Preferito</string>
+    <plurals name="svuota_cestino_n">
+        <item quantity="one">La registrazione nel cestino verrà cancellata per sempre, con titolo, trascrizione e note. Non si può annullare.</item>
+        <item quantity="many">Le %1$d registrazioni nel cestino verranno cancellate per sempre, con titoli, trascrizioni e note. Non si può annullare.</item>
+        <item quantity="other">Le %1$d registrazioni nel cestino verranno cancellate per sempre, con titoli, trascrizioni e note. Non si può annullare.</item>
+    </plurals>
+    <string name="modifica_quale_desc">L\'originale non viene mai toccato: le modifiche vanno nella versione «Modificata» e l\'ultima si può sempre annullare.</string>
+    <string name="modifica_da_originale_desc">L\'audio così come è stato registrato</string>
+    <string name="modifica_da_modificata_desc">Riprendi dalle modifiche che hai già fatto</string>
+    <string name="modifica_da_pulito_desc">La copia senza rumore di fondo</string>
+    <string name="modifica_da_pulito_sostituisce_desc">La copia senza rumore di fondo. Prende il posto delle modifiche fatte finora (puoi annullare)</string>
+    <string name="sezione_importazione">Importazione</string>
+    <string name="nota_importazione">Valgono per i file che importi con «Importa audio o video» e per quelli che condividi con Cera da altre app (dai video viene estratto l\'audio). L\'audio importato resta a 48 kHz, quindi di buona qualità anche per modificarlo.</string>
+    <string name="importa_trascrivi">Trascrivi</string>
+    <string name="importa_trascrivi_desc">Con Parakeet, sul telefono, appena il file è importato</string>
+    <string name="importa_trascrivi_servizio_desc">Con il servizio di riconoscimento vocale, perché Parakeet non è installato</string>
+    <string name="importa_interlocutori">Distingui chi parla</string>
+    <string name="importa_interlocutori_desc">Riconosce le diverse voci e le indica nella trascrizione</string>
+    <string name="importa_senza_rumore">Crea una copia senza rumore</string>
+    <string name="importa_senza_rumore_desc">Toglie il rumore di fondo in una versione a parte: l\'audio importato resta com\'è</string>
+    <string name="importa_comprimi">Comprimi l\'audio</string>
+    <string name="importa_comprimi_desc">Occupa molto meno spazio. Se lo spegni, l\'audio resta non compresso (WAV), alla massima qualità</string>
+    <string name="importazione_avviata_senza_testo">Importazione avviata</string>
+    <plurals name="condivisione_ricevuti">
+        <item quantity="one">Ricevuto %1$d file: verrà importato</item>
+        <item quantity="many">Ricevuti %1$d file: verranno importati uno alla volta</item>
+        <item quantity="other">Ricevuti %1$d file: verranno importati uno alla volta</item>
+    </plurals>
+    <string name="modello_silero">Rilevamento della voce (Silero)</string>
+    <string name="modello_silero_desc">Aiuta Parakeet a capire dove iniziano e finiscono le frasi, anche con rumore di fondo (ventole, brusio). Vale sia dal vivo sia quando trascrive i file</string>
+    <string name="sezione_ascolto">Ascolto</string>
+    <string name="ascolto_background">Continua ad ascoltare in background</string>
+    <string name="ascolto_background_desc">L\'ascolto non si ferma quando lo schermo si spegne o esci dall\'app: lo metti in pausa dalla notifica o dalla schermata di blocco</string>
+    <string name="canale_ascolto">Ascolto</string>
+    <string name="ascolto_in_corso">In riproduzione</string>
+    <string name="ascolto_in_pausa">In pausa</string>
+    <string name="guida_titolo">Come installare Parakeet</string>
+    <string name="guida_intro">Per tenere l\'app leggera, Parakeet (circa 650 MB) si scarica a parte. Cera non usa Internet: il file lo scarichi tu con il browser, poi Cera lo installa.</string>
+    <string name="guida_passo1">Scarica il pacchetto dei modelli dalla pagina di Cera su GitHub: il file si chiama cera-models-….zip (circa 650 MB). Meglio con il Wi-Fi.</string>
+    <string name="guida_apri_pagina">Apri la pagina di download</string>
+    <string name="guida_passo2">Aspetta che il download finisca: il file va nella cartella Download.</string>
+    <string name="guida_passo3">Torna qui, tocca «Importa il pacchetto» e scegli il file appena scaricato.</string>
+    <string name="guida_importa">Importa il pacchetto</string>
+    <string name="guida_passo4">Cera controlla e installa i modelli (qualche minuto). Poi puoi eliminare lo zip da Download per liberare spazio.</string>
+    <string name="guida_dopo">Puoi farlo anche più tardi da Impostazioni › Modelli sul telefono.</string>
+    <string name="guida_installato">Parakeet è installato: è tutto pronto.</string>
+    <string name="modelli_installazione">Installazione dei modelli</string>
+    <string name="modelli_installati">Installati: %1$s.</string>
+    <string name="modelli_nessuno">Questo file non contiene i modelli di Cera. Controlla di aver scelto il file cera-models-….zip.</string>
+    <string name="modelli_spazio">Spazio libero insufficiente: servono circa %1$d MB.</string>
+    <string name="modelli_errore">L\'installazione non è riuscita (%1$s). I modelli di prima sono intatti: prova a scaricare di nuovo il file.</string>
+    <string name="modelli_pronti">Modelli pronti</string>
+    <string name="modelli_non_installati">Modelli non installati</string>
+    <string name="modelli_importa_desc">Dal file cera-models-….zip scaricato da GitHub. Serve anche per aggiornarli</string>
+    <string name="modelli_elimina">Elimina i modelli importati</string>
+    <string name="modelli_elimina_desc">Occupano %1$d MB. Parakeet e gli altri modelli smetteranno di funzionare finché non li importi di nuovo</string>
+    <string name="modelli_elimina_conferma">Parakeet, la riduzione del rumore e il riconoscimento di chi parla smetteranno di funzionare finché non importi di nuovo il pacchetto. Registrazioni e trascrizioni restano.</string>
+</resources>

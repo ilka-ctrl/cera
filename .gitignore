@@ -1,0 +1,33 @@
+# Build output and IDE
+build/
+.gradle/
+.idea/
+.kotlin/
+local.properties
+*.iml
+captures/
+
+# Signing keys: never on GitHub
+*.jks
+*.keystore
+keystore.properties
+
+# Personal version only (the link with the Agenda app, and its models)
+app/src/personale/
+
+# Large models: they're in the model pack (scripts/make-model-pack.sh) or downloaded with scripts/download-models.sh.
+# Silero VAD (app/src/main/assets/vad/, under 1 MB) stays in the repository.
+app/src/main/assets/parakeet/*.onnx
+app/src/main/assets/parakeet/tokens.txt
+app/src/main/assets/*.onnx
+app/libs/*.aar
+
+# Model packs built locally
+cera-models-*.zip
+cera-models-*.zip.sha256
+
+# Personal notes (in Italian, with local paths)
+LEGGIMI.md
+
+# Android Studio installation (not part of the project)
+android-studio-*/

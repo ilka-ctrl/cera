@@ -1,0 +1,30 @@
+Cera
+Copyright (C) 2026 ilka-ctrl
+Licensed under the GNU General Public License v3.0 (see LICENSE).
+
+This app uses the following third-party software and models.
+
+sherpa-onnx (speech recognition runtime)
+  https://github.com/k2-fsa/sherpa-onnx
+  License: Apache-2.0
+
+Silero VAD (voice activity detection, included in the app: app/src/main/assets/vad/)
+  https://github.com/snakers4/silero-vad
+  License: MIT
+
+The following models are in the separate model pack (cera-models-vN.zip), not in this repository:
+
+NVIDIA Parakeet TDT 0.6B v3 (speech recognition)
+  https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3
+  License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  ONNX int8 conversion by the sherpa-onnx project.
+
+GTCRN (speech enhancement / noise reduction)
+  https://github.com/Xiaobin-Rong/gtcrn
+  License: MIT (see the original repository)
+
+3D-Speaker CAM++ (speaker embedding)
+  https://github.com/modelscope/3D-Speaker
+  License: Apache-2.0
+
+Material Components for Android, AndroidX: Apache-2.0.

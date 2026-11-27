@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The "still to do" part of the bar: the same color as the text, but very transparent. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:alpha="0.22" android:color="?attr/colorOnPrimaryContainer" />
+</selector>

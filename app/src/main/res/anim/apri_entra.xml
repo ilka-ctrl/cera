@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A screen opens: it comes in from the right and fades in (Material shared horizontal axis) -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/fast_out_slow_in"
+    android:shareInterpolator="true">
+    <translate android:duration="350" android:fromXDelta="12%" android:toXDelta="0" />
+    <alpha android:duration="250" android:startOffset="80" android:fromAlpha="0" android:toAlpha="1" />
+</set>

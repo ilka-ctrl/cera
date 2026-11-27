@@ -1,0 +1,668 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English (default). Italian: values-it/strings.xml -->
+<resources>
+    <string name="app_name">Cera</string>
+
+    <!-- Main screen -->
+    <string name="tutte">All</string>
+    <string name="cerca">Search recordings</string>
+    <string name="nessun_risultato">No results</string>
+    <string name="aggiungi_preferiti">Add to favorites</string>
+    <string name="togli_preferiti">Remove from favorites</string>
+    <string name="modifica_titolo">Rename</string>
+    <string name="salva">Save</string>
+    <string name="nome_non_valido">Invalid name or already in use</string>
+    <string name="occupata">Processing. Wait for it to finish or cancel it</string>
+    <string name="niente_testo">No transcript yet</string>
+    <string name="nuova_cartella_chip">New folder</string>
+    <string name="registra">Record</string>
+    <string name="registra_in">Record in %1$s</string>
+    <string name="torna_registrazione">Back to the recording</string>
+    <string name="importa">Import audio or video</string>
+    <string name="impostazioni">Settings</string>
+    <string name="altre_azioni">More options</string>
+    <string name="vuoto">No recordings yet\nTap Record to start</string>
+    <string name="senza_trascrizione">No transcript</string>
+    <string name="etichetta_pulito">Clean audio</string>
+    <string name="nuova_cartella">New folder</string>
+    <string name="nome_cartella">Folder name</string>
+    <string name="crea">Create</string>
+    <string name="cartella_non_vuota">To delete «%1$s», first delete or move the recordings it contains</string>
+    <string name="elimina_cartella_titolo">Delete the folder «%1$s»?</string>
+    <string name="importazione_avviata">Import started: when it\'s done, the audio will be transcribed</string>
+    <string name="permesso_negato">Microphone access is needed to record</string>
+
+    <!-- Recording -->
+    <string name="registrazione">Recording</string>
+    <string name="rec">Recording</string>
+    <string name="in_ascolto">Listening… The text appears here</string>
+    <string name="schermo_spento">You can turn off the screen or use other apps: recording continues</string>
+    <string name="stato_chiusura">Finishing the transcript…</string>
+    <string name="ferma">Stop</string>
+    <string name="metti_in_pausa">Pause</string>
+    <string name="riprendi">Resume</string>
+    <string name="in_pausa">Paused</string>
+    <string name="notifica_pausa">Recording paused</string>
+    <string name="indietro">Back</string>
+    <string name="canale_notifiche">Recording and processing</string>
+    <string name="notifica_registrazione">Recording</string>
+
+    <!-- Recording detail screen -->
+    <string name="ascolta">Play</string>
+    <string name="pausa">Pause</string>
+    <string name="audio_originale">Original</string>
+    <string name="audio_pulito">Noise-free</string>
+    <string name="non_trascritta">This recording hasn\'t been transcribed yet</string>
+    <string name="niente_da_mostrare">There\'s no audio and no transcript</string>
+    <string name="lavoro_in_corso_qui">Processing. The text will appear here</string>
+    <string name="trascrivi">Transcribe</string>
+    <string name="trascrivi_di_nuovo">Transcribe again</string>
+    <string name="trascrivi_di_nuovo_spiegazione">The current transcript won\'t be lost: at the end you can read it again and decide whether to keep it</string>
+    <string name="trascrivi_con">Transcribe with</string>
+    <string name="motore_parakeet">Parakeet, on the phone</string>
+    <string name="motore_servizio">Google voice service · slow, takes as long as the audio</string>
+    <string name="interlocutori">Identify speakers</string>
+    <string name="riduci_rumore">Reduce background noise</string>
+    <string name="condividi_testo">Share text</string>
+    <string name="condividi_audio">Share audio</string>
+    <string name="elimina">Delete</string>
+    <string name="elimina_titolo">Delete «%1$s»?</string>
+    <string name="elimina_spiegazione">The audio will be erased right away and can\'t be recovered. Title, transcript and notes stay in the trash, where you can still read and share them.</string>
+    <string name="annulla">Cancel</string>
+    <string name="chi_parla">Who\'s speaking?</string>
+    <string name="tipo_lezione">Lecture: teacher and questions</string>
+    <string name="tipo_persone">%1$d people</string>
+    <string name="tipo_automatico">I don\'t know how many</string>
+
+    <!-- Jobs -->
+    <string name="desc_registrazione">Recording</string>
+    <string name="desc_importazione">Import</string>
+    <string name="desc_trascrizione">Transcription</string>
+    <string name="desc_pulizia">Noise reduction</string>
+    <string name="desc_interlocutori">Speaker recognition</string>
+    <plurals name="lavori_in_coda">
+        <item quantity="one">%1$d job in queue</item>
+        <item quantity="other">%1$d jobs in queue</item>
+    </plurals>
+    <string name="togli_dalla_coda">Remove from queue</string>
+    <string name="desc_trascrizione_parakeet">Transcription with Parakeet</string>
+    <string name="occupato">Processing. Wait for it to finish or cancel it</string>
+    <string name="occupato_dettaglio">%1$s in progress. Wait for it to finish or cancel it before recording</string>
+    <string name="annullato">Cancelled</string>
+    <string name="importazione_riuscita">Imported: %1$s</string>
+    <string name="importazione_muta">Imported, but the audio seems silent: %1$s (file: %2$s)</string>
+    <string name="importazione_fallita">Import failed: %1$s</string>
+    <string name="trascrizione_riuscita">Transcription complete</string>
+    <string name="trascrizione_vuota">Transcription complete, but no speech was recognized</string>
+    <string name="trascrizione_fallita">Transcription failed: %1$s</string>
+    <string name="trascrizione_interrotta">Transcription stopped (%1$s). The audio is still being recorded and you can transcribe it later</string>
+    <string name="pulizia_riuscita">Noise-free audio ready</string>
+    <string name="pulizia_modello_mancante">The noise reduction model is missing: install the model pack from Settings › Models on the phone</string>
+    <string name="analisi_riuscita">Speakers identified</string>
+    <string name="analisi_niente">Audio and transcript are needed</string>
+    <string name="analisi_modello_mancante">The voices model is missing: install the model pack from Settings › Models on the phone</string>
+    <string name="audio_mancante">Audio file not found</string>
+    <string name="errore_generico">Error: %1$s</string>
+    <string name="err_primo_piano">Can\'t start the service: %1$s</string>
+    <string name="err_microfono">Can\'t use the microphone. Another app may be using it</string>
+    <string name="nessun_servizio">No speech recognition service installed</string>
+
+    <!-- Settings -->
+    <string name="sezione_servizio">Speech recognition service</string>
+    <string name="spiegazione_parakeet">Imported files, and recordings transcribed again, are transcribed by Parakeet right on the phone, much faster (if the model is present). The service chosen here is used for live transcription.</string>
+    <string name="spiegazione_servizio">To transcribe without internet, download the language for offline use in the service settings. The service needs the Microphone permission; you can remove the Network permission.</string>
+    <string name="stato_modelli">Parakeet (file transcription): %1$s\nVoice model: %2$s\nNoise model: %3$s</string>
+    <string name="presente">installed</string>
+    <string name="mancante">missing</string>
+    <string name="sezione_diagnostica">Diagnostics</string>
+    <string name="opzione_diario">Keep a diagnostic log</string>
+    <string name="spiegazione_diario">Records what the app does (file formats, timings, errors, crashes) to help understand problems. It contains no audio and no transcribed text, only technical information and recording names. It stays on the phone until you share it. When off, nothing is written.</string>
+    <string name="condividi_diario">Share log</string>
+    <string name="cancella_diario">Clear log</string>
+    <string name="dimensione_diario">Log size: %1$d KB</string>
+    <string name="diario_vuoto">The log is empty. Turn it on and repeat what isn\'t working</string>
+    <string name="sezione_file">Where the files are</string>
+    <string name="sezione_privacy">Privacy</string>
+    <string name="spiegazione_privacy">The app collects no data: recordings and text stay on the phone. Only if you use Google services for live transcription, the audio may be sent to Google\'s servers</string>
+
+    <!-- Speech recognition errors -->
+    <string name="err_rete">the service is trying to use the internet: check that the language is downloaded for offline use</string>
+    <string name="err_audio">audio error</string>
+    <string name="err_server">service error</string>
+    <string name="err_client">client error</string>
+    <string name="err_nessun_parlato">no speech recognized</string>
+    <string name="err_occupato">service busy</string>
+    <string name="err_permessi">the recognition service doesn\'t have the Microphone permission (Settings › Apps › service › Permissions)</string>
+    <string name="err_troppe_richieste">too many requests</string>
+    <string name="err_disconnesso">service disconnected</string>
+    <string name="err_lingua_non_supportata">this service doesn\'t support the chosen language</string>
+    <string name="err_lingua_non_disponibile">language not available offline: download it in the service settings</string>
+    <string name="err_generico">unknown error</string>
+    <!-- Recording type -->
+    <string name="cosa_registri">What are you recording?</string>
+    <string name="nella_cartella">In the folder «%1$s»</string>
+    <string name="tipo_reg_lezione">Lecture</string>
+    <string name="tipo_reg_lezione_desc">Tells the teacher apart from questions, then compresses the audio with the quality chosen in settings</string>
+    <string name="tipo_reg_altro">Other</string>
+    <string name="tipo_reg_altro_desc">Transcript and compressed audio</string>
+    <string name="tipo_reg_intervista">Interview</string>
+    <string name="tipo_reg_intervista_desc">Raw high-quality audio (48 kHz) and a copy without background noise</string>
+    <string name="desc_compressione">Audio compression</string>
+    <string name="compressione_non_serve">The audio doesn\'t need compressing</string>
+    <string name="compressione_riuscita">Audio compressed from %1$d MB to %2$d MB</string>
+
+    <!-- Microphone -->
+    <string name="sezione_microfono">Microphone</string>
+    <string name="spiegazione_microfono">The phone\'s microphone is usually best. If the chosen microphone isn\'t connected when you record, the app uses the phone\'s.</string>
+    <string name="mic_telefono">Phone microphone (default)</string>
+    <string name="mic_bluetooth">Bluetooth headset</string>
+    <string name="mic_cuffie_filo">Wired headset</string>
+    <string name="mic_usb">USB microphone</string>
+    <string name="mic_esterno">External microphone</string>
+    <string name="mic_scollegato">%1$s (not connected now)</string>
+    <string name="mic_nuovo_titolo">New microphone connected</string>
+    <string name="mic_nuovo_testo">You connected «%1$s». Which microphone do you want to record with?</string>
+    <string name="usa">Use</string>
+    <string name="lascia_com_e">Leave as is</string>
+    <string name="mic_avviso_titolo">Headset microphone</string>
+    <string name="mic_avviso_testo">With a Bluetooth headset microphone, the headset switches to \"call\" mode:\n\n• the recorded audio has lower quality (8–16 kHz), so the transcript may get worse too;\n• while recording, what you hear in the headset sounds worse;\n• it uses more headset battery.\n\nIt\'s fine for an interview with the microphone close to the mouth; for a lecture the phone\'s microphone is better.</string>
+    <string name="usa_comunque">Use anyway</string>
+
+    <!-- Types (settings) -->
+    <string name="sezione_tipi">Lecture, other, interview</string>
+    <string name="spiegazione_tipi">When you tap Record you choose the type.\n• Lecture: teacher and questions identified automatically, compressed audio.\n• Other: compressed audio, no speakers.\n• Interview: raw 48 kHz audio plus a copy without background noise.\nWhat happens to imported files is chosen in the Importing section. Compressed audio can be played and transcribed again like the others.</string>
+
+    <!-- Trash -->
+    <string name="cestino">Trash</string>
+    <string name="spiegazione_cestino">Recordings you delete end up here. Their audio has already been erased, but the title, transcript and notes are kept, so you can still read or share them. The trash is never emptied automatically.</string>
+    <string name="cestino_vuoto">The trash is empty</string>
+    <string name="svuota">Empty trash</string>
+    <string name="svuota_cestino_titolo">Empty the trash?</string>
+    <string name="eliminata_il">Deleted on %1$s</string>
+    <string name="elimina_per_sempre">Delete permanently</string>
+    <string name="elimina_per_sempre_testo">The title, transcript and notes of this recording will be erased. This can\'t be undone.</string>
+    <string name="chiudi">Close</string>
+
+    <!-- Folders -->
+    <string name="cartelle">Folders</string>
+    <string name="cartelle_sottotitolo">Tap a folder to open it</string>
+    <plurals name="n_registrazioni">
+        <item quantity="one">%1$d recording</item>
+        <item quantity="other">%1$d recordings</item>
+    </plurals>
+    <string name="apri_cartella">Open</string>
+    <string name="scegli_emoji">Choose an emoji</string>
+    <string name="emoji_per">Emoji for «%1$s»</string>
+    <string name="oppure_scrivi_emoji">Or type it with the keyboard</string>
+    <string name="togli_emoji">Remove emoji</string>
+    <string name="rinomina_cartella">Rename folder</string>
+    <string name="rinomina_cartella_spiegazione">Recordings with the automatic title («date time - %1$s») take the new name. Those with your own title stay as they were</string>
+    <string name="nome_cartella_non_valido">Invalid name or already used by another folder</string>
+    <string name="elimina_cartella">Delete folder</string>
+    <string name="cartella_non_vuota_breve">Only when it\'s empty</string>
+
+    <!-- Sharing to the app -->
+    <string name="condividi_verso_app">Extract audio and transcribe</string>
+    <string name="condivisione_ricevuta">Received: extracting the audio</string>
+    <string name="condivisione_ricevuta_in">Received: the audio goes into «%1$s»</string>
+
+    <!-- v1.3: speakers, Lecture mode, moving, history -->
+    <string name="togli_interlocutori">Remove speakers</string>
+    <string name="togli_interlocutori_spiegazione">The labels (Teacher, Question…) are removed. Text and timings remain and you can recompute them anytime</string>
+    <string name="togli">Remove</string>
+    <string name="interlocutori_tolti">Speakers removed</string>
+    <string name="opzione_lezione">Offer Lecture mode</string>
+    <string name="spiegazione_opzione_lezione">If you turn it off, tapping Record only offers Other and Interview. You can identify speakers later from the recording screen</string>
+    <string name="sposta_in">Move</string>
+    <string name="sposta_sottotitolo">%1$s · the folder name in the title changes accordingly</string>
+    <string name="cartella_attuale">Current folder</string>
+    <string name="nessuna_cartella">No folder</string>
+    <string name="nessuna_cartella_desc">The folder name is removed from the title</string>
+    <string name="spostata_in">Moved to %1$s</string>
+    <string name="spostamento_non_riuscito">Move failed</string>
+    <string name="cronologia">Transcript history</string>
+    <string name="cronologia_sottotitolo">Previous transcripts you kept</string>
+    <plurals name="n_versioni">
+        <item quantity="one">%d previous transcript</item>
+        <item quantity="other">%d previous transcripts</item>
+    </plurals>
+    <string name="vecchia_titolo">Previous transcript</string>
+    <string name="vecchia_spiegazione">You transcribed again. Do you want to keep the previous transcript (%1$s)?</string>
+    <string name="vedi">View</string>
+    <string name="conserva">Keep</string>
+    <string name="ripristina">Restore</string>
+    <string name="vecchia_conservata">Kept in the history</string>
+    <string name="elimina_versione_titolo">Delete this transcript?</string>
+    <string name="elimina_versione_spiegazione">The transcript from %1$s will be permanently deleted</string>
+    <string name="versione_ripristinata">Transcript restored. The replaced one is in the history</string>
+    <string name="ripristino_non_riuscito">Restore failed</string>
+    <string name="trascrizione_riuscita_vecchia">Transcription complete. Open the recording to decide what to do with the previous one</string>
+    <string name="trascrizione_vuota_tenuta">No speech recognized. The previous transcript hasn\'t changed</string>
+    <string name="motore_nome_parakeet">Parakeet</string>
+    <string name="motore_nome_google">Google</string>
+    <string name="motore_nome_dal_vivo">Google, live</string>
+
+    <!-- v1.4: notes, renaming while recording, new design -->
+    <string name="nav_registrazioni">Recordings</string>
+    <string name="nav_preferiti">Favorites</string>
+    <string name="nav_cartelle">Folders</string>
+    <string name="altre_opzioni">More options</string>
+    <string name="cancella_ricerca">Clear search</string>
+    <string name="cerca_cartelle">Search folders</string>
+    <string name="importa_desc">Videos too: the audio is extracted</string>
+    <string name="vuoto_preferiti">No favorites\nTap a recording\'s star to find it here</string>
+    <string name="vuoto_cartella">This folder is empty\nTap Record to add a recording</string>
+    <string name="nessuna_cartella_trovata">No folders found</string>
+    <string name="nuova_cartella_desc">To group recordings</string>
+    <string name="stato_in_registrazione">Recording</string>
+    <string name="stato_in_elaborazione">Processing</string>
+    <string name="in_elaborazione_aspetta">The recording is being processed. Try again when it\'s done</string>
+    <string name="cartella_in_elaborazione">A recording in this folder is being processed. Try again when it\'s done</string>
+    <string name="note">Notes</string>
+    <string name="nota">Note</string>
+    <string name="nuova_nota">New note</string>
+    <string name="modifica_nota">Edit note</string>
+    <string name="aggiungi_nota">Add note</string>
+    <string name="aggiungi">Add</string>
+    <string name="nessuna_nota">No notes</string>
+    <string name="note_vuote">Thoughts, questions, things to remember. You can add them while recording too</string>
+    <string name="nota_al_minuto">At %1$s</string>
+    <plurals name="n_note">
+        <item quantity="one">%d note</item>
+        <item quantity="other">%d notes</item>
+    </plurals>
+    <string name="posizione_audio">Position in the audio</string>
+    <string name="indietro_10">Back 10 seconds</string>
+    <string name="avanti_10">Forward 10 seconds</string>
+    <string name="sezione_aspetto">Appearance</string>
+    <string name="tema">Theme</string>
+    <string name="tema_automatico">Automatic</string>
+    <string name="tema_chiaro">Light</string>
+    <string name="tema_scuro">Dark</string>
+    <string name="nero_assoluto">Pure black</string>
+    <string name="nero_assoluto_spiegazione">In the dark theme use a black background: it saves battery on OLED screens</string>
+    <string name="colori">Colors</string>
+    <string name="colore_sfondo">From the wallpaper</string>
+    <string name="colore_viola">Purple</string>
+    <string name="colore_blu">Blue</string>
+    <string name="colore_azzurro">Light blue</string>
+    <string name="colore_verde">Green</string>
+    <string name="colore_lime">Lime</string>
+    <string name="colore_giallo">Yellow</string>
+    <string name="colore_arancione">Orange</string>
+    <string name="colore_rosso">Red</string>
+    <string name="colore_rosa">Pink</string>
+    <string name="colore_marrone">Brown</string>
+    <string name="colore_grigio">Gray</string>
+    <!-- v1.5: bridge with the Agenda -->
+    <string name="ponte_non_trovata">Recording not found. It may have been deleted</string>
+
+    <!-- Merging -->
+    <string name="unisci">Merge with another</string>
+    <string name="unisci_con">Merge with</string>
+    <string name="unisci_nessuna">There are no other recordings to merge</string>
+    <string name="unisci_titolo">Merge the recordings?</string>
+    <string name="unisci_con_titolo">Merge with «%1$s»</string>
+    <string name="unisci_con_spiegazione">Choose the other part. They\'re put in time order, with transcripts and notes</string>
+    <string name="unisci_stessa_cartella">In the same folder</string>
+    <string name="unisci_altre">Other recordings</string>
+    <string name="unisci_tutte">Recordings</string>
+    <string name="unisci_prima">First</string>
+    <string name="unisci_dopo">Then</string>
+    <string name="unisci_risultato">A single recording · %1$s</string>
+    <string name="unisci_cestino">«%1$s» will go to the trash: you can still read and share its text from there</string>
+    <string name="unisci_conferma">Merge</string>
+    <string name="unione_in_corso">Merging…</string>
+    <string name="unione_fatta">Recordings merged</string>
+    <string name="unione_non_riuscita">Merge failed: %1$s</string>
+
+    <!-- Audio / Transcript tabs -->
+    <string name="scheda_audio">Audio</string>
+    <string name="scheda_trascrizione">Transcript</string>
+    <string name="onda_calcolo">Computing the waveform…</string>
+    <string name="onda_non_disponibile">Waveform not available</string>
+
+    <!-- Correcting who is speaking (lecture mode) -->
+    <string name="correggi_chi_parla">Who\'s speaking here?</string>
+    <string name="correggi_docente">The teacher</string>
+    <string name="correggi_intervento">A question</string>
+    <string name="correggi_gia">Just set</string>
+    <string name="correzione_imparata">Corrected. I also rechecked the rest of the recording</string>
+    <string name="correzione_solo_qui">Only this paragraph was corrected. Run «Identify speakers» again to let the app learn from the correction</string>
+    <string name="correzione_non_riuscita">Correction failed</string>
+    <string name="voce_docente_dimentica">Forget the teacher\'s voice</string>
+    <string name="voce_docente_dimenticata">Teacher\'s voice forgotten for this folder</string>
+    <string name="voce_docente_spiegazione">The app learns it lecture after lecture. Remove it if the teacher changes</string>
+
+    <!-- Recording type after it ends -->
+    <string name="cambia_tipo">Change type</string>
+    <string name="cambia_tipo_spiegazione">Audio and speakers adapt, as if it had been recorded that way</string>
+    <string name="cambia_in_lezione">Teacher and questions, compressed audio</string>
+    <string name="cambia_in_altro">Compressed audio, no speakers</string>
+    <string name="cambia_in_intervista">Uncompressed audio and a noise-free copy. It stays at the quality it was recorded in</string>
+    <string name="tipo_attuale">Current type</string>
+    <string name="tipo_cambiato">Type changed: the audio is being prepared</string>
+    <string name="quante_persone">Who\'s speaking in the interview?</string>
+    <string name="persone_nessuna_desc">Only the transcript, without names</string>
+    <string name="persone_automatico_desc">The app figures out how many people there are</string>
+    <string name="persone_automatico">Detect automatically</string>
+    <string name="persone_numero">I\'ll say how many</string>
+    <string name="persone_numero_desc">More accurate, if you know</string>
+    <string name="persone_meno">One person fewer</string>
+    <string name="persone_piu">One more person</string>
+    <string name="persone_nessuna">Don\'t distinguish</string>
+    <string name="desc_conversione">Preparing the audio</string>
+    <string name="conversione_non_serve">The audio is already ready</string>
+    <string name="conversione_riuscita">Audio ready to be compressed</string>
+    <string name="conversione_riuscita_grezzo">Audio saved uncompressed</string>
+    <string name="conversione_non_riuscita">Preparing the audio failed</string>
+    <string name="analisi_saltata">No transcript: speakers not searched</string>
+
+    <!-- Live transcription and language -->
+    <string name="sezione_trascrizione">Transcription</string>
+    <string name="opzione_dal_vivo">Transcribe while recording</string>
+    <string name="spiegazione_dal_vivo">If you turn it off, you only see the waveform while recording. Existing transcripts stay</string>
+    <string name="opzione_trascrivi_dopo">Transcribe when you finish</string>
+    <string name="spiegazione_trascrivi_dopo">Without live transcription, the app transcribes the recording as soon as you stop it (with Parakeet, if installed). You can also do it later with «Transcribe again»</string>
+    <string name="lingua_titolo">Recognition language</string>
+    <string name="lingua_scelta">Language: %1$s</string>
+    <string name="spiegazione_lingua">Applies to live transcription with a recognition service. Parakeet doesn\'t take a language: it detects it by itself, among 25 European languages</string>
+    <string name="versione_in_uso">In use · %1$s</string>
+    <string name="versione_in_uso_desc">The transcript you\'re seeing now</string>
+    <string name="versione_da_decidere">To decide</string>
+    <string name="continua">Continue</string>
+
+    <!-- Colors -->
+    <string name="material_you">Material You</string>
+    <string name="material_you_spiegazione">Use the system colors, taken from the wallpaper</string>
+    <string name="colore_tema">Theme color</string>
+    <string name="colore_tema_spiegazione">Choose the color the app\'s palette is built from</string>
+    <string name="colore_esadecimale">Hex color</string>
+    <string name="applica_colore">Use this color</string>
+    <string name="colore_non_valido">Write it as #RRGGBB, for example #6750A4</string>
+
+    <!-- Audio editing -->
+    <string name="modifica_audio">Edit audio</string>
+    <string name="modifica_audio_desc">Cut, split, remove silences, clean up the sound</string>
+    <string name="selezione_da_a">Selection: %1$s – %2$s (%3$s)</string>
+    <string name="selezione_suggerimento">Drag on the waveform to select a range. Pinch to zoom</string>
+    <string name="inizio_qui">Start here</string>
+    <string name="fine_qui">End here</string>
+    <string name="riproduci">Play</string>
+    <string name="sezione_taglio">Cut</string>
+    <string name="sezione_pulizia">Clean up the sound</string>
+    <string name="sezione_volume">Volume</string>
+    <string name="sezione_annulla">Undo</string>
+    <string name="mod_elimina">Delete selection</string>
+    <string name="mod_elimina_desc">Removes the selected range; the rest is joined</string>
+    <string name="mod_elimina_conferma">%1$s of audio will be removed, with the transcript of that range. Notes stay, at the cut point</string>
+    <string name="mod_tieni">Keep only the selection</string>
+    <string name="mod_tieni_desc">Removes everything else</string>
+    <string name="mod_tieni_conferma">Only the selected range remains, with its transcript and notes</string>
+    <string name="mod_dividi">Split in two here</string>
+    <string name="mod_dividi_desc">At the playback position: the second part becomes a recording of its own</string>
+    <string name="mod_dividi_conferma">The recording will be split at %1$s. The second part, with its transcript and notes, becomes a new recording in the same folder. Both parts start from the edited version (if any) and become their new originals</string>
+    <string name="mod_dividi_punto">Tap the waveform where you want to split (not at the start or end)</string>
+    <string name="mod_silenzi">Shorten silences</string>
+    <string name="mod_silenzi_desc">Long pauses become half a second</string>
+    <string name="silenzi_spiegazione">Pauses longer than this (where the volume stays well below the voice) are shortened to half a second</string>
+    <string name="silenzi_soglia">Pauses over %1$s s</string>
+    <string name="silenzi_stima">Pauses over %1$s s · about %2$s shorter</string>
+    <string name="silenzi_niente">There are no long silences to shorten</string>
+    <string name="silenzi_fatti">Silences shortened: %1$s shorter</string>
+    <string name="mod_rumore">Reduce noise</string>
+    <string name="mod_rumore_desc">Removes background noise using the saved profile</string>
+    <string name="mod_rumore_senza_profilo">First create a profile: select a range with only noise and use the option below</string>
+    <string name="mod_profilo">Use selection as noise profile</string>
+    <string name="mod_profilo_desc">Select 1–3 seconds with only noise (nobody speaking)</string>
+    <string name="profilo_in_corso">Creating the profile…</string>
+    <string name="mod_penna">Reduce pen noise</string>
+    <string name="mod_penna_desc">Lowers the short taps and scratches of a pen on paper, without touching the voice</string>
+    <string name="mod_passa_alto">High-pass filter</string>
+    <string name="mod_passa_alto_desc">Removes low noises: knocks on the desk, hum, traffic</string>
+    <string name="mod_compressore">Compressor</string>
+    <string name="mod_compressore_desc">Evens out the volume of near and far voices</string>
+    <string name="mod_normalizza">Normalize</string>
+    <string name="mod_normalizza_desc">Brings the volume to the maximum without distortion</string>
+    <string name="mod_amplifica">Amplify</string>
+    <string name="mod_amplifica_desc">Raises or lowers the volume as much as you want</string>
+    <string name="mod_eq">Voice equalizer</string>
+    <string name="mod_eq_desc">Clearer voice: less boom, crisper consonants</string>
+    <string name="mod_annulla">Undo last edit</string>
+    <string name="mod_annulla_desc">Puts the audio and transcript back as they were</string>
+    <string name="mod_annulla_conferma">The recording goes back to how it was before the last edit</string>
+    <string name="mod_si_annulla">You can undo this edit (only the last one).</string>
+    <string name="effetto_conferma">The effect is applied to the whole recording. It may take a moment for long lectures</string>
+    <string name="modifica_in_corso">Editing in progress: you\'ll see it in the recording</string>
+    <string name="db">%1$s dB</string>
+    <string name="modifica_fatta">Audio edited: it now lasts %1$s</string>
+    <string name="divisione_fatta">Split: the second part is «%1$s»</string>
+    <string name="effetto_fatto">Effect applied</string>
+    <string name="modifica_annullata">Edit undone</string>
+    <string name="profilo_mancante">There\'s no noise profile: create one from Edit audio</string>
+    <string name="profilo_creato">Noise profile saved</string>
+    <string name="desc_modifica">Editing the audio</string>
+    <string name="desc_effetto">Applying the effect</string>
+    <string name="desc_profilo">Creating the noise profile</string>
+    <string name="desc_annulla_modifica">Restoring</string>
+
+    <!-- Playback: speed, marks, statistics -->
+    <string name="velocita">Playback speed</string>
+    <string name="nota_senza_testo">Note without text</string>
+    <string name="segna">Mark</string>
+    <string name="segno">Mark</string>
+    <string name="segno_n">Mark %1$d</string>
+    <string name="segnato_a">Marked at %1$s</string>
+    <string name="scrivi">Write</string>
+    <string name="statistiche_volume">Volume statistics</string>
+    <string name="stat_voce">Voice level</string>
+    <string name="stat_rumore">Background noise</string>
+    <string name="stat_rapporto">Voice above noise</string>
+    <string name="stat_massimo">Loudest point</string>
+    <string name="stat_parlato">Time with someone speaking</string>
+    <string name="stat_silenzi">Long pauses (total)</string>
+    <string name="stat_pausa">Longest pause</string>
+    <string name="stat_saturati">Clipped parts</string>
+    <string name="stat_nessuno">None</string>
+    <string name="consiglio_basso">Low volume: try «Normalize» or «Compressor» in Edit audio</string>
+    <string name="consiglio_rumore">Lots of background noise: try «Reduce noise» (with a profile) or the high-pass filter</string>
+    <string name="consiglio_silenzi">Many long pauses: «Shorten silences» makes it quicker to listen to</string>
+    <string name="consiglio_saturato">In some places the volume was too high and the sound got distorted</string>
+    <string name="ok">OK</string>
+
+    <!-- Export -->
+    <string name="esporta">Export</string>
+    <string name="esporta_formato">Format</string>
+    <string name="formato_opus">Opus</string>
+    <string name="formato_m4a">M4A</string>
+    <string name="formato_wav">WAV</string>
+    <string name="formato_opus_desc">.ogg · smallest for the same quality</string>
+    <string name="formato_m4a_desc">.m4a (AAC) · opens everywhere, iPhone too</string>
+    <string name="formato_wav_desc">.wav · uncompressed, large files</string>
+    <string name="qualita_audio">Audio quality</string>
+    <string name="qualita_risparmio">Saver</string>
+    <string name="qualita_normale">Normal</string>
+    <string name="qualita_alta">High</string>
+    <string name="esporta_parti">Split into parts at notes</string>
+    <string name="esporta_parti_n">%1$d parts: one from each note to the next, with the note text in the name</string>
+    <string name="esporta_parti_nessuna">Add notes to split the audio into parts</string>
+    <string name="esportazione_in_corso">Exporting…</string>
+    <string name="esportazione_non_riuscita">Export failed: %1$s</string>
+    <plurals name="esportati_n">
+        <item quantity="one">%1$d file ready</item>
+        <item quantity="other">%1$d files ready</item>
+    </plurals>
+    <string name="esportati_dimensione">About %1$d MB, with title, subject, date and transcript inside the file</string>
+    <string name="salva_in_cartella">Save to a folder</string>
+    <plurals name="salvati_n">
+        <item quantity="one">%1$d file saved</item>
+        <item quantity="other">%1$d files saved</item>
+    </plurals>
+
+    <!-- Audio settings -->
+    <string name="sezione_audio">Audio</string>
+    <string name="qualita_spiegazione">Recording is always at 48 kHz; then the audio is compressed at %1$d kbps (about %2$d MB per hour). Applies to the next recordings</string>
+    <string name="formato_spiegazione">Opus sounds better at the same size; M4A opens in more programs</string>
+    <string name="sezione_profilo_rumore">Noise profile</string>
+    <string name="profilo_nessuno">No profile saved</string>
+    <string name="profilo_da">From «%1$s» · %2$s s · %3$s</string>
+    <string name="profilo_spiegazione">The \"sound\" of the background noise (projector, ventilation…). To create it: open a recording › ⋮ › Edit audio, select a range with only noise and choose «Use selection as noise profile»</string>
+    <string name="riduzione_db">Reduction: %1$d dB</string>
+    <string name="riduzione_spiegazione">How much to lower the noise. Higher values remove more but the voice may sound a bit \"metallic\"</string>
+    <string name="profilo_cancella">Delete profile</string>
+    <string name="condividi">Share</string>
+
+    <!-- Audio versions and duplicating -->
+    <string name="audio_modificata">Edited</string>
+    <string name="montaggio_su_modificata">%1$s · edited version</string>
+    <string name="montaggio_su_originale">%1$s · the original stays as it is</string>
+    <string name="duplica">Duplicate</string>
+    <string name="duplicazione_in_corso">Copying…</string>
+    <string name="duplicata">Created «%1$s»</string>
+    <string name="versioni_audio">Audio versions</string>
+    <string name="versioni_spiegazione">You can delete the versions you don\'t need to free up space</string>
+    <string name="versioni_solo_originale">When you edit the audio, the original stays and an «Edited» version is added</string>
+    <string name="versione_dimensione">%1$s MB</string>
+    <string name="pulita_da_originale">from the original</string>
+    <string name="pulita_da_modificata">from the edited version</string>
+    <string name="elimina_versione">Delete «%1$s»</string>
+    <string name="versione_eliminata">«%1$s» deleted</string>
+    <string name="elimina_originale_spiegazione">Only the edited version remains and becomes the new original. Removed parts can no longer be recovered and the last edit can\'t be undone.</string>
+    <string name="elimina_modificata_spiegazione">All audio edits are lost and you go back to the original. Transcript and notes go back to the original\'s timing (text from removed parts stays removed).</string>
+    <string name="elimina_pulita_spiegazione">The noise-free copy is deleted. You can make it again anytime with «Reduce background noise».</string>
+    <string name="elimina_anche_pulita">The «Noise-free» version is deleted too, because it has this version\'s timing.</string>
+
+    <!-- Reorganized settings -->
+    <string name="sezione_registrazione">Recording</string>
+    <string name="spiegazione_categorie">When you tap Record you choose among the active categories. If you leave only one active, recording starts right away without asking</string>
+    <string name="categoria_lezione_desc">Tells the teacher apart from questions. Compressed audio</string>
+    <string name="categoria_altro_desc">Meetings, voice memos, anything. Compressed audio</string>
+    <string name="categoria_intervista_desc">High-quality audio, speakers and a copy without background noise</string>
+    <string name="categoria_almeno_una">At least one category must stay active</string>
+    <string name="dal_vivo_desc">The recording is transcribed while you make it: when you finish, the text is already there, no waiting</string>
+    <string name="servizio_riconoscimento">Recognition service</string>
+    <string name="trascrivi_dopo_desc">As soon as you stop recording, Parakeet transcribes it on the phone</string>
+    <string name="nota_senza_dal_vivo">While recording you only see the waveform. Transcription, at the end or when you ask for it, is done with Parakeet on the phone</string>
+    <string name="sezione_modelli">On-device models</string>
+    <string name="spiegazione_modelli">They work without internet, right on the phone</string>
+    <string name="modello_parakeet">Parakeet (NVIDIA)</string>
+    <string name="modello_parakeet_desc">Transcribes on the phone, without internet. It\'s used for imported files (if «Transcribe» is on under Importing), the «Transcribe» button, the end of a recording and, if you choose so, live transcription. Detects 25 European languages by itself</string>
+    <string name="modello_voci">Voice recognition</string>
+    <string name="modello_voci_desc">Tells who\'s speaking: teacher, questions, interview participants</string>
+    <string name="modello_rumore">Noise reduction</string>
+    <string name="modello_rumore_desc">Creates the «Noise-free» version of the audio</string>
+    <string name="formato_compressione">Format</string>
+    <string name="diario_desc">Records what the app does (timings, errors), without audio or text. It stays on the phone until you share it</string>
+    <string name="sezione_informazioni">About</string>
+    <string name="rifai_configurazione">Initial setup</string>
+    <string name="rifai_configurazione_desc">Redo the first-launch choices</string>
+    <string name="versione_app">Version</string>
+
+    <!-- Privacy notice for Google transcription -->
+    <string name="privacy_google_titolo">Privacy: the audio goes to Google</string>
+    <string name="privacy_google_testo">With Google speech recognition, the recording\'s audio is processed by the Google app (or Speech Services by Google), not by Cera. If that app has internet access, the audio may be sent to Google\'s servers and is subject to Google\'s privacy rules. To keep it on the phone, download the language for offline use and remove the Network permission from the Google app. Alternatively choose «Yes, on the phone»: the audio never leaves the device.</string>
+    <string name="attiva">Turn on</string>
+
+    <!-- Initial setup -->
+    <string name="avanti">Next</string>
+    <string name="inizia">Start</string>
+    <string name="config_benvenuto">Welcome</string>
+    <string name="config_benvenuto_testo">Record lectures, interviews and anything you like.</string>
+    <string name="config_si_cambia_dopo">You can change everything anytime in settings</string>
+    <string name="config_trascrizione">Transcribe while recording?</string>
+    <string name="config_trascrizione_testo">If the recording is transcribed while you make it, the text is ready as soon as you finish, no waiting. Otherwise it\'s transcribed afterwards</string>
+    <string name="config_categorie">What do you record?</string>
+    <string name="config_categorie_testo">Turn on the categories you need. Each one handles the audio differently</string>
+    <string name="config_una_categoria">Only one category: tapping Record starts right away as «%1$s»</string>
+    <string name="config_piu_categorie">When you tap Record you\'ll choose among these</string>
+    <string name="consenso_titolo">Respect people\'s privacy</string>
+    <string name="consenso_testo">Record people only after informing them and getting their consent, and use the recordings respecting their privacy.</string>
+    <string name="nota_dal_vivo_parakeet">Parakeet transcribes sentence by sentence on the phone: the audio never leaves the device. It uses more battery. Imported files and «Transcribe» also use Parakeet</string>
+    <string name="nota_dal_vivo_google">To keep the audio off the network: download the language for offline use in the Google service settings and remove its Network permission. Imported files and «Transcribe» use Parakeet, on the phone</string>
+    <string name="nota_dal_vivo_servizio">The chosen service receives the audio while you record. Imported files and «Transcribe» use Parakeet, on the phone</string>
+    <string name="chi_trascrive">Who transcribes</string>
+    <string name="config_vivo_parakeet">Yes, on the phone</string>
+    <string name="config_vivo_parakeet_desc">Parakeet transcribes sentence by sentence. The audio never leaves the phone; it uses a bit more battery</string>
+    <string name="config_vivo_google">Yes, with a recognition service</string>
+    <string name="config_vivo_google_desc">Google speech recognition or another installed speech recognition service. Words appear right away</string>
+    <string name="config_vivo_no">Don\'t transcribe live</string>
+    <string name="config_vivo_no_desc">While recording you only see the waveform. The text is prepared as soon as you finish, or when you ask for it</string>
+    <string name="err_parakeet_dal_vivo">Parakeet isn\'t installed: install it from Settings › Models on the phone</string>
+    <string name="modifica_quale">Which version do you want to edit?</string>
+    <string name="preparazione">Preparing…</string>
+    <string name="apri_cartella_desc">Tap to open it in the Files app (read-only)</string>
+    <string name="cartella_non_apribile">No app found to browse files. Open the Files app and look for «Cera» in the side menu</string>
+    <string name="cartella_sommario">Recordings and transcripts</string>
+    <string name="cestino_vuoto_spiegazione">When you delete a recording, its title, transcript and notes stay here.</string>
+    <string name="cestino_cartella">Folder: %1$s</string>
+    <string name="cestino_con_interlocutori">With speakers</string>
+    <string name="cestino_senza_trascrizione">No transcript: only the title is left</string>
+    <string name="cestino_leggi">Read the transcript</string>
+    <string name="cestino_leggi_note">Read transcript and notes</string>
+    <string name="a11y_caricamento">Loading</string>
+    <string name="a11y_posizione">%1$s of %2$s</string>
+    <string name="a11y_selezione">Selection from %1$s to %2$s</string>
+    <string name="a11y_altre_azioni">More actions</string>
+    <string name="a11y_azioni">Show actions</string>
+    <string name="a11y_opzioni_cartella">Folder options</string>
+    <string name="a11y_ascolta_da_qui">Play from here</string>
+    <string name="a11y_correggi_chi_parla">Correct who is speaking</string>
+    <string name="a11y_chi_parla">Speaker: %1$s</string>
+    <string name="a11y_riduzione">Noise reduction amount</string>
+    <string name="a11y_preferito">Favorite</string>
+    <plurals name="svuota_cestino_n">
+        <item quantity="one">The recording in the trash will be erased for good, with its title, transcript and notes. This can\'t be undone.</item>
+        <item quantity="other">The %1$d recordings in the trash will be erased for good, with their titles, transcripts and notes. This can\'t be undone.</item>
+    </plurals>
+    <string name="modifica_quale_desc">The original is never touched: edits go into the «Edited» version, and the last one can always be undone.</string>
+    <string name="modifica_da_originale_desc">The audio as it was recorded</string>
+    <string name="modifica_da_modificata_desc">Pick up from the edits you\'ve already made</string>
+    <string name="modifica_da_pulito_desc">The copy without background noise</string>
+    <string name="modifica_da_pulito_sostituisce_desc">The copy without background noise. It takes the place of the edits made so far (you can undo this)</string>
+    <string name="sezione_importazione">Importing</string>
+    <string name="nota_importazione">These apply to files you import with «Import audio or video» and to the ones you share with Cera from other apps (for videos, the audio is extracted). Imported audio is kept at 48 kHz, so it stays good quality for editing.</string>
+    <string name="importa_trascrivi">Transcribe</string>
+    <string name="importa_trascrivi_desc">With Parakeet, on the phone, as soon as the file is imported</string>
+    <string name="importa_trascrivi_servizio_desc">With the speech recognition service, because Parakeet isn\'t installed</string>
+    <string name="importa_interlocutori">Tell speakers apart</string>
+    <string name="importa_interlocutori_desc">Recognizes the different voices and labels them in the transcript</string>
+    <string name="importa_senza_rumore">Make a noise-free copy</string>
+    <string name="importa_senza_rumore_desc">Removes background noise in a separate version: the imported audio stays as it is</string>
+    <string name="importa_comprimi">Compress the audio</string>
+    <string name="importa_comprimi_desc">Takes up much less space. If you turn it off, the audio stays uncompressed (WAV), at full quality</string>
+    <string name="importazione_avviata_senza_testo">Import started</string>
+    <plurals name="condivisione_ricevuti">
+        <item quantity="one">Received %1$d file: it will be imported</item>
+        <item quantity="other">Received %1$d files: they\'ll be imported one at a time</item>
+    </plurals>
+    <string name="modello_silero">Voice detection (Silero)</string>
+    <string name="modello_silero_desc">Helps Parakeet find where sentences start and end, even with background noise (fans, chatter). Used both live and when transcribing files</string>
+    <string name="sezione_ascolto">Playback</string>
+    <string name="ascolto_background">Keep playing in the background</string>
+    <string name="ascolto_background_desc">Playback doesn\'t stop when the screen turns off or you leave the app: you pause it from the notification or the lock screen</string>
+    <string name="canale_ascolto">Playback</string>
+    <string name="ascolto_in_corso">Playing</string>
+    <string name="ascolto_in_pausa">Paused</string>
+    <string name="url_modelli" translatable="false">https://github.com/ilka-ctrl/cera/releases/latest</string>
+    <string name="guida_titolo">How to install Parakeet</string>
+    <string name="guida_intro">To keep the app light, Parakeet (about 650 MB) is downloaded separately. Cera doesn\'t use the internet: you download the file with the browser, then Cera installs it.</string>
+    <string name="guida_passo1">Download the model pack from Cera\'s page on GitHub: the file is called cera-models-….zip (about 650 MB). Better on Wi-Fi.</string>
+    <string name="guida_apri_pagina">Open the download page</string>
+    <string name="guida_passo2">Wait for the download to finish: the file ends up in the Download folder.</string>
+    <string name="guida_passo3">Come back here, tap «Import the pack» and choose the file you just downloaded.</string>
+    <string name="guida_importa">Import the pack</string>
+    <string name="guida_passo4">Cera checks and installs the models (a few minutes). Then you can delete the zip from Download to free up space.</string>
+    <string name="guida_dopo">You can also do it later from Settings › Models on the phone.</string>
+    <string name="guida_installato">Parakeet is installed: everything is ready.</string>
+    <string name="modelli_installazione">Installing the models</string>
+    <string name="modelli_installati">Installed: %1$s.</string>
+    <string name="modelli_nessuno">This file doesn\'t contain Cera\'s models. Make sure you chose the cera-models-….zip file.</string>
+    <string name="modelli_spazio">Not enough free space: about %1$d MB are needed.</string>
+    <string name="modelli_errore">The installation failed (%1$s). The previous models are untouched: try downloading the file again.</string>
+    <string name="modelli_pronti">Models ready</string>
+    <string name="modelli_non_installati">Models not installed</string>
+    <string name="modelli_importa_desc">From the cera-models-….zip file downloaded from GitHub. Also to update them</string>
+    <string name="modelli_elimina">Delete the imported models</string>
+    <string name="modelli_elimina_desc">They take up %1$d MB. Parakeet and the other models will stop working until you import them again</string>
+    <string name="modelli_elimina_conferma">Parakeet, noise reduction and speaker detection will stop working until you import the pack again. Your recordings and transcripts stay.</string>
+</resources>

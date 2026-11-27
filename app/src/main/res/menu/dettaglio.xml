@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/azione_cronologia"
+        android:icon="@drawable/ic_cronologia"
+        android:title="@string/cronologia"
+        android:visible="false"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/azione_preferito"
+        android:icon="@drawable/ic_stella"
+        android:title="@string/aggiungi_preferiti"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/azione_altro"
+        android:icon="@drawable/ic_altro"
+        android:title="@string/altre_azioni"
+        app:showAsAction="always" />
+</menu>

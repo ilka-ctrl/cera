@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_registrazioni"
+        android:icon="@drawable/ic_registrazioni"
+        android:title="@string/nav_registrazioni" />
+    <item
+        android:id="@+id/nav_preferiti"
+        android:icon="@drawable/ic_stella"
+        android:title="@string/nav_preferiti" />
+    <item
+        android:id="@+id/nav_cartelle"
+        android:icon="@drawable/ic_cartella"
+        android:title="@string/nav_cartelle" />
+</menu>
