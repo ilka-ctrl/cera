@@ -7,8 +7,9 @@
   <h3>A voice recorder for Android that transcribes on your phone, with no internet permission at all.</h3>
 
   <p>
-  <a href="https://github.com/ilka-ctrl/cera/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/get-github-dark.svg"><img alt="Get it on GitHub" src=".github/assets/get-github-light.svg" height="60"></picture></a>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ilka-ctrl/cera/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/get-obtainium-dark.svg"><img alt="Get it on Obtainium" src=".github/assets/get-obtainium-light.svg" height="60"></picture></a>
+  <a href="https://github.com/ilka-ctrl/cera/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/get-github-dark.svg"><img alt="Get it on GitHub" src=".github/assets/get-github-light.svg" height="76"></picture></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ilka-ctrl/cera/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/get-obtainium-dark.svg"><img alt="Get it on Obtainium" src=".github/assets/get-obtainium-light.svg" height="76"></picture></a>
+  <a href="https://rookieenough.github.io/Orion-Data/app/?id=cera"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/get-orion-dark.svg"><img alt="Get it on Orion Store" src=".github/assets/get-orion-light.svg" height="76"></picture></a>
   </p>
   <p>
     Cera records lectures, interviews and notes, and turns them into searchable text with
@@ -127,8 +128,9 @@ If you pick Google, Cera explains the privacy risks before turning it on. Keep i
 ## Download
 
 <div align="center">
-  <a href="https://github.com/ilka-ctrl/cera/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/get-github-dark.svg"><img alt="Get it on GitHub" src=".github/assets/get-github-light.svg" height="60"></picture></a>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ilka-ctrl/cera/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/get-obtainium-dark.svg"><img alt="Get it on Obtainium" src=".github/assets/get-obtainium-light.svg" height="60"></picture></a>
+  <a href="https://github.com/ilka-ctrl/cera/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/get-github-dark.svg"><img alt="Get it on GitHub" src=".github/assets/get-github-light.svg" height="76"></picture></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ilka-ctrl/cera/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/get-obtainium-dark.svg"><img alt="Get it on Obtainium" src=".github/assets/get-obtainium-light.svg" height="76"></picture></a>
+  <a href="https://rookieenough.github.io/Orion-Data/app/?id=cera"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/get-orion-dark.svg"><img alt="Get it on Orion Store" src=".github/assets/get-orion-light.svg" height="76"></picture></a>
 </div>
 
 #### Which files do I need?

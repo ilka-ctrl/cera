@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="203" height="60" viewBox="0 0 203 60">
+<svg xmlns="http://www.w3.org/2000/svg" width="211" height="76" viewBox="0 0 211 76"><g transform="translate(4,8)">
 <rect width="203" height="60" rx="30" fill="#B3261E"/>
 <g transform="translate(26,21) scale(1.25)"><path fill="#FFFFFF" d="M0,14h14v-2H0V14zM14,5h-4V-1H4v6H0l7,7L14,5z"/></g>
 <text x="60" y="26" font-family="Roboto, 'Google Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#FFFFFF" opacity="0.85">Get it on</text>
 <text x="60" y="46" font-family="Roboto, 'Google Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">GitHub</text>
-</svg>
+</g></svg>

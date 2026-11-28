@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210" height="76" viewBox="0 0 210 76"><g transform="translate(4,8)">
+<rect width="202" height="60" rx="30" fill="#B3261E"/>
+<svg x="10" y="9" width="42" height="42" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    
+    <linearGradient id="orionBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7B7FE8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#5B5FDE;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  
+  <rect x="0" y="0" width="1024" height="1024" rx="226" ry="226" fill="url(#orionBg)"/>
+  
+  
+  <polygon points="512,240 720,520 304,520" fill="#FFFFFF"/>
+  
+  
+  <circle cx="377" cy="685" r="125" fill="#FFFFFF"/>
+  
+  
+  <rect x="522" y="560" width="250" height="250" rx="40" ry="40" fill="#FFFFFF"/>
+</svg>
+<text x="64" y="26" font-family="Roboto, 'Google Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#FFFFFF" opacity="0.85">Get it on</text>
+<text x="64" y="46" font-family="Roboto, 'Google Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">Orion Store</text>
+</g></svg>
