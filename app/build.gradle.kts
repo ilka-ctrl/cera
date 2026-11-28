@@ -8,6 +8,10 @@ android {
     compileSdk = 35
 
     defaultConfig {
+        // The public package (the GitHub username, with "_" instead of "-", not allowed in package names).
+        // It's here, as the first applicationId in the file, because stores like Orion Store
+        // read the first one they find; the personale flavor below overrides it.
+        applicationId = "io.github.ilka_ctrl.cera"
         minSdk = 33 // needed to pass audio to the service and for long sessions
         targetSdk = 35
         versionCode = 48
@@ -31,8 +35,7 @@ android {
         }
         create("pubblica") {
             dimension = "versione"
-            // The GitHub username, with "_" instead of "-" (not allowed in package names).
-            applicationId = "io.github.ilka_ctrl.cera"
+            // Uses the applicationId of defaultConfig: io.github.ilka_ctrl.cera
         }
     }
 
