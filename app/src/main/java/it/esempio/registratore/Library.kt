@@ -239,7 +239,8 @@ object Library {
 
         /** All previous transcripts, most recent first. */
         fun versions(): List<TranscriptVersion> =
-            historyDir.listFiles { f -> f.isDirectory }
+            // (Only the numbered folders: "modifiche" holds the edit history, see Editing.)
+            historyDir.listFiles { f -> f.isDirectory && f.name.all { it.isDigit() } }
                 ?.map { TranscriptVersion(it) }
                 ?.sortedByDescending { it.replacedOn }
                 .orEmpty()
@@ -582,7 +583,8 @@ object Library {
      */
     fun duplicate(ctx: Context, recording: Recording): Recording {
         val dir = File(recording.base).parentFile ?: throw IOException("cartella mancante")
-        val itemName = freeName(dir, cleanName(recording.itemName + " (copia)").ifEmpty { "copia" })
+        val copyWord = ctx.getString(R.string.copia_suffisso)
+        val itemName = freeName(dir, cleanName("${recording.itemName} ($copyWord)").ifEmpty { copyWord })
         val newOne = Recording(File(dir, itemName).absolutePath, recording.folder)
         val processedCount = ArrayList<File>()
         try {

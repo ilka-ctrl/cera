@@ -8,6 +8,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.ln
 import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.min
@@ -135,6 +136,13 @@ class Biquad private constructor(private val b0: Double, private val b1: Double,
             val alphaValue = sin(w) / (2 * q)
             val c = cos(w)
             return makeNew((1 + c) / 2, -(1 + c), (1 + c) / 2, 1 + alphaValue, -2 * c, 1 - alphaValue)
+        }
+
+        fun lowPass(hz: Int, f: Double, q: Double = 0.7071): Biquad {
+            val w = 2 * PI * f / hz
+            val alphaValue = sin(w) / (2 * q)
+            val c = cos(w)
+            return makeNew((1 - c) / 2, 1 - c, (1 - c) / 2, 1 + alphaValue, -2 * c, 1 - alphaValue)
         }
 
         fun peak(hz: Int, f: Double, db: Double, q: Double): Biquad {
@@ -328,7 +336,7 @@ class NoiseProfile(val hz: Int, val sizeOf: Int, val magnitudes: FloatArray, val
  */
 object Effects {
 
-    enum class Kind { NOISE, NORMALIZE, AMPLIFY, COMPRESSOR, HIGH_PASS, VOICE_EQ, PEN }
+    enum class Kind { NOISE, NORMALIZE, AMPLIFY, COMPRESSOR, HIGH_PASS, VOICE_EQ, PEN, DEESS, LEVEL, DEREVERB, FADE }
 
     fun fftSize(hz: Int): Int {
         var n = 256
@@ -342,7 +350,7 @@ object Effects {
     /**
      * All effects work in chunks on several cores (see [Chunked]): an hour of lecture
      * takes seconds, not minutes.
-     * @param valueNum for AMPLIFY the dB; for NOISE the dB of reduction
+     * @param valueNum for AMPLIFY the dB; for NOISE the dB of reduction; for FADE the seconds
      * @return false if cancelled
      */
     fun applyOn(
@@ -382,6 +390,10 @@ object Effects {
             Kind.COMPRESSOR -> compressor(inFile, output, cancelled, progressCallback)
             Kind.NOISE -> noise(inFile, output, profile ?: throw IOException("nessun profilo del rumore"), valueNum, cancelled, progressCallback)
             Kind.PEN -> Chunked.process(inFile, output, 500, cancelled, progressCallback) { x, hz, a, b -> pen(x, hz, a, b) }
+            Kind.DEESS -> Chunked.process(inFile, output, 200, cancelled, progressCallback) { x, hz, a, b -> deEss(x, hz, a, b) }
+            Kind.LEVEL -> Chunked.process(inFile, output, 3000, cancelled, progressCallback) { x, hz, a, b -> level(x, hz, a, b) }
+            Kind.DEREVERB -> dereverb(inFile, output, cancelled, progressCallback)
+            Kind.FADE -> fade(inFile, output, valueNum, cancelled, progressCallback)
         }
         DebugLog.writeOut("effects", "$kind: ${System.currentTimeMillis() - startPos} ms with ${Chunked.threadCount()} cores")
         return outcome
@@ -624,5 +636,189 @@ object Effects {
             val h = highs[t]
             x[t] = softLimit((x[t] - h + g * h).toFloat())
         }
+    }
+
+    // ------------------------------------------------------------------
+    // De-esser, even volume, reverb reduction, fades
+    // ------------------------------------------------------------------
+
+    /**
+     * De-esser: the sound is split at 4.5 kHz into lows and highs (a Linkwitz-Riley crossover: the two
+     * parts add back up to the same sound); where the highs are too strong compared to the whole
+     * (a sibilant "s", "z", "sc"), only they are lowered, with smooth transitions. The voice stays as it was.
+     */
+    private fun deEss(x: FloatArray, hz: Int, a: Int, b: Int) {
+        val highs = FloatArray(b)
+        val lows = FloatArray(b)
+        val h1 = Biquad.highPass(hz, 4_500.0)
+        val h2 = Biquad.highPass(hz, 4_500.0)
+        val l1 = Biquad.lowPass(hz, 4_500.0)
+        val l2 = Biquad.lowPass(hz, 4_500.0)
+        for (i in 0 until b) {
+            highs[i] = h2.process(h1.process(x[i]))
+            lows[i] = l2.process(l1.process(x[i]))
+        }
+        val fastUp = exp(-1.0 / (0.001 * hz))
+        val slowDown = exp(-1.0 / (0.060 * hz))
+        val gainDown = exp(-1.0 / (0.002 * hz))
+        val gainUp = exp(-1.0 / (0.040 * hz))
+        val share = 0.10          // in a normal voice the highs are a few % of the energy; a sibilant much more
+        val minimum = 0.25        // never lowered by more than 12 dB
+        var envHigh = 1e-9
+        var envAll = 1e-9
+        var g = 1.0
+        for (i in 0 until b) {
+            val h2 = (highs[i] * highs[i]).toDouble()
+            val a2 = (x[i] * x[i]).toDouble()
+            envHigh = (if (h2 > envHigh) fastUp else slowDown).let { c -> c * envHigh + (1 - c) * h2 }
+            envAll = (if (a2 > envAll) fastUp else slowDown).let { c -> c * envAll + (1 - c) * a2 }
+            val ratio = envHigh / (envAll + 1e-12)
+            val target = if (envHigh > 1e-5 && ratio > share) (share / ratio).coerceAtLeast(minimum) else 1.0
+            val c = if (target < g) gainDown else gainUp
+            g = c * g + (1 - c) * target
+            x[i] = softLimit((lows[i] + g * highs[i]).toFloat())
+        }
+    }
+
+    /**
+     * Even volume between speakers: whoever is far from the phone is raised, whoever is close is lowered.
+     * The level of the voice is measured over about one second (pauses excluded) and brought towards
+     * the same value, slowly (no "pumping"); quiet parts and pauses are not raised.
+     */
+    private fun level(x: FloatArray, hz: Int, a: Int, b: Int) {
+        val frame = max(1, hz / 20)                        // 50 ms
+        val m = (x.size + frame - 1) / frame
+        val db = DoubleArray(m)
+        for (k in 0 until m) {
+            val fromPos = k * frame
+            val upTo = min(x.size, fromPos + frame)
+            var s = 0.0
+            for (i in fromPos until upTo) s += x[i] * x[i]
+            db[k] = 10 * log10(s / (upTo - fromPos) + 1e-12)
+        }
+        val target = -23.0                                 // dB RMS of the voice
+        val silence = -50.0                                // below this it's a pause: not raised
+        val radius = 10                                    // ±0.5 s around each frame
+        val gainDb = DoubleArray(m)
+        var last = 0.0
+        for (k in 0 until m) {
+            var sum = 0.0
+            var n = 0
+            for (j in max(0, k - radius)..min(m - 1, k + radius)) if (db[j] > silence) { sum += db[j]; n++ }
+            last = if (n >= 4) (target - sum / n).coerceIn(-10.0, 15.0) else last
+            gainDb[k] = last
+        }
+        // Smooth transitions: the gain moves by at most ~10 dB per second.
+        val maxStep = 10.0 / 20
+        for (k in 1 until m) gainDb[k] = gainDb[k].coerceIn(gainDb[k - 1] - maxStep, gainDb[k - 1] + maxStep)
+        for (k in m - 2 downTo 0) gainDb[k] = gainDb[k].coerceIn(gainDb[k + 1] - maxStep, gainDb[k + 1] + maxStep)
+        for (i in 0 until b) {
+            val pos = i.toDouble() / frame - 0.5
+            val k0 = pos.toInt().coerceIn(0, m - 1)
+            val k1 = (k0 + 1).coerceAtMost(m - 1)
+            val f = (pos - k0).coerceIn(0.0, 1.0)
+            val gdb = gainDb[k0] * (1 - f) + gainDb[k1] * f
+            x[i] = softLimit((x[i] * 10.0.pow(gdb / 20)).toFloat())
+        }
+    }
+
+    /**
+     * Reverb reduction, for large classrooms: the "tail" of each sound that keeps ringing in the room
+     * is estimated from what was heard a moment before (how a room's echo fades, about 0.8 s) and taken
+     * away frequency by frequency; the direct voice stays.
+     */
+    private fun dereverb(inFile: File, output: File, cancelled: () -> Boolean, progressCallback: (Int) -> Unit): Boolean {
+        class ChunkState(hz: Int) {
+            val n = fftSize(hz)
+            val fft = Fft(n)
+            val hann = hannWindow(n)
+            val bin = n / 2 + 1
+            val re = DoubleArray(n)
+            val im = DoubleArray(n)
+            val g = DoubleArray(bin)
+            val memory = DoubleArray(bin)
+            val step = n / 2
+            // How many windows back the "late" part of the echo starts (about 80 ms: the direct voice
+            // and the first reflections, which make it sound natural, are left alone).
+            val delay = max(1, (0.080 * hz / step).toInt())
+            val past = Array(delay + 1) { DoubleArray(bin) }
+            // How much the echo has faded in that time, with a room of 0.8 s (T60).
+            val decay = exp(-2 * (3 * ln(10.0) / 0.8) * (delay * step.toDouble() / hz))
+        }
+        val hz = Wav.readIn(inFile)?.hz ?: throw IOException("WAV illeggibile")
+        val floor = 0.2
+        return Chunked.process(inFile, output, 1500, cancelled, progressCallback, prep = { ChunkState(hz) }) { st, x, _, _, _ ->
+            val n = st.n
+            val step = st.step
+            val y = DoubleArray(x.size + 2 * n)
+            st.memory.fill(1.0)
+            st.past.forEach { it.fill(0.0) }
+            var frameIndex = 0
+            var p = -step
+            while (p < x.size) {
+                for (i in 0 until n) {
+                    val t = p + i
+                    st.re[i] = if (t in x.indices) x[t] * st.hann[i] else 0.0
+                    st.im[i] = 0.0
+                }
+                st.fft.computePeaks(st.re, st.im)
+                val older = st.past[frameIndex % st.past.size]   // the power "delay" windows ago
+                val now = st.past[(frameIndex + st.delay) % st.past.size]
+                for (k in 0 until st.bin) {
+                    val power = st.re[k] * st.re[k] + st.im[k] * st.im[k] + 1e-12
+                    val late = 0.8 * st.decay * older[k]
+                    var gk = max(1 - late / power, floor)
+                    gk = max(gk, st.memory[k] * 0.6)
+                    st.g[k] = gk
+                    now[k] = power
+                }
+                for (k in 0 until st.bin) {
+                    st.memory[k] = (st.g[max(0, k - 1)] + 2 * st.g[k] + st.g[min(st.bin - 1, k + 1)]) / 4
+                }
+                for (k in 0 until st.bin) {
+                    st.re[k] *= st.memory[k]
+                    st.im[k] *= st.memory[k]
+                    if (k in 1 until n / 2) {
+                        st.re[n - k] = st.re[k]
+                        st.im[n - k] = -st.im[k]
+                    }
+                }
+                st.fft.computePeaks(st.re, st.im, inverse = true)
+                for (i in 0 until n) y[p + step + i] += st.re[i] / n * st.hann[i]
+                p += step
+                frameIndex++
+            }
+            for (t in x.indices) x[t] = softLimit(y[t + step].toFloat())
+        }
+    }
+
+    /** Fade in at the start and fade out at the end, [seconds] long each (a smooth "S" curve). */
+    private fun fade(inFile: File, output: File, seconds: Float, cancelled: () -> Boolean, progressCallback: (Int) -> Unit): Boolean {
+        WavReader(inFile).use { r ->
+            val total = r.samplesBuf
+            val len = min((seconds * r.fmt.hz).toLong(), total / 2).coerceAtLeast(1)
+            WavWriter(output, r.fmt.hz).use { w ->
+                val buf = FloatArray(65_536)
+                var pos = 0L
+                while (true) {
+                    if (cancelled()) return false
+                    val n = r.readIn(buf)
+                    if (n <= 0) break
+                    for (i in 0 until n) {
+                        val t = pos + i
+                        val g = when {
+                            t < len -> 0.5 - 0.5 * cos(PI * t / len)
+                            t >= total - len -> 0.5 - 0.5 * cos(PI * (total - 1 - t) / len)
+                            else -> 1.0
+                        }
+                        buf[i] = (buf[i] * g).toFloat()
+                    }
+                    w.writeOut(buf, n)
+                    pos += n
+                    progressCallback((pos * 100 / max(1, total)).toInt())
+                }
+            }
+        }
+        return true
     }
 }

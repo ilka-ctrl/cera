@@ -216,7 +216,7 @@ Licenses of the models and libraries are in [NOTICE](NOTICE).
 
 ## 🕯️ Why "Cera"?
 
-*Cera* is Italian (and Latin) for **wax**, and wax is how people recorded things for a long time.
+*Cera* is Latin for **wax**, and wax is how people recorded things for a long time.
 
 The Romans took notes on **wax tablets** (*tabulae ceratae*): a thin layer of wax in a wooden frame,
 written on with a stylus and smoothed out to start again. Students used them in class, much like you might use Cera in a lecture.

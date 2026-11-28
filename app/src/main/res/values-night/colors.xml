@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Opening animation in the dark theme -->
+    <color name="cera_splash_sfondo">#2A1715</color>
+    <color name="cera_splash_sigillo">#FFB4AB</color>
+</resources>

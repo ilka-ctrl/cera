@@ -115,6 +115,8 @@ class MainActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        // Opening animation (only when the app starts, not when the screen is recreated).
+        if (savedInstanceState == null) OpeningAnimation.play(this)
         rootDir = findViewById(R.id.radice)
         // First time: initial setup (live transcription, categories).
         if (savedInstanceState == null && !Setup.done(this)) {
@@ -459,20 +461,12 @@ class MainActivity : BaseActivity() {
 
     /** Before recording: what is being recorded? Quality, compression and speakers depend on it. */
     private fun startRecordingFlow() {
-        if (Setup.live(this)) {
-            if (Setup.parakeetEngine(this)) {
-                if (!Parakeet.available(this)) {
-                    showNotice(getString(R.string.err_parakeet_dal_vivo))
-                    return
-                }
-            } else if (RecorderService.chosenService(this) == null) {
-                showNotice(getString(R.string.nessun_servizio))
-                return
-            }
-        }
         val c = folderForNew()
         fun begin(kind: String) {
-            if (kind == Library.TYPE_INTERVIEW) Actions.askPeople(this) { people -> record(kind, people) }
+            val mode = Modes.find(this, kind)
+            if (!liveReady(mode)) return
+            val interview = if (mode != null) mode.speakers == Modes.SPEAKERS_INTERVIEW else kind == Library.TYPE_INTERVIEW
+            if (interview) Actions.askPeople(this) { people -> record(kind, people) }
             else record(kind)
         }
         // Only one category enabled: start right away, without asking.
@@ -486,9 +480,30 @@ class MainActivity : BaseActivity() {
             getString(R.string.cosa_registri),
             if (c.isEmpty()) null else getString(R.string.nella_cartella, c),
             categories.map { kind ->
-                Sheet.Item(Setup.iconView(kind), Setup.itemName(this, kind), Setup.jobDescription(this, kind)) { begin(kind) }
+                Sheet.Item(Setup.iconFor(this, kind), Setup.itemName(this, kind), Setup.jobDescription(this, kind)) { begin(kind) }
             },
         )
+    }
+
+    /** Live transcription (from Settings or from the mode) needs its engine: if it's missing, say so. */
+    private fun liveReady(mode: Modes.Mode?): Boolean {
+        val live = when (mode?.transcription) {
+            Modes.TRANSCRIBE_LIVE -> true
+            Modes.TRANSCRIBE_AFTER, Modes.TRANSCRIBE_NONE -> false
+            else -> Setup.live(this)
+        }
+        if (live) {
+            if (Setup.parakeetEngine(this)) {
+                if (!Parakeet.available(this)) {
+                    showNotice(getString(R.string.err_parakeet_dal_vivo))
+                    return false
+                }
+            } else if (RecorderService.chosenService(this) == null) {
+                showNotice(getString(R.string.nessun_servizio))
+                return false
+            }
+        }
+        return true
     }
 
     /** Agenda event from which "Record" was pressed, and when. */
@@ -699,13 +714,7 @@ class MainActivity : BaseActivity() {
             val isRecording = s != null && s.currentBase == r.base &&
                 (s.phase == Phase.RECORDING || s.phase == Phase.CLOSING)
             val isBusy = s?.isBusy(r.base) == true
-            h.typeIcon.setImageResource(
-                when (r.kind) {
-                    Library.TYPE_LECTURE -> R.drawable.ic_lezione
-                    Library.TYPE_INTERVIEW -> R.drawable.ic_persone
-                    else -> R.drawable.ic_mic
-                }
-            )
+            h.typeIcon.setImageResource(Setup.iconOf(this@MainActivity, r))
             val (bottomColor, foregroundColor) = when {
                 isRecording -> com.google.android.material.R.attr.colorErrorContainer to com.google.android.material.R.attr.colorOnErrorContainer
                 isBusy -> com.google.android.material.R.attr.colorPrimaryContainer to com.google.android.material.R.attr.colorOnPrimaryContainer
@@ -729,13 +738,7 @@ class MainActivity : BaseActivity() {
             }
             // For screen readers the icon says the type ("Lecture"), read before the title.
             h.typeIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-            h.typeIcon.contentDescription = getString(
-                when (r.kind) {
-                    Library.TYPE_LECTURE -> R.string.tipo_reg_lezione
-                    Library.TYPE_INTERVIEW -> R.string.tipo_reg_intervista
-                    else -> R.string.tipo_reg_altro
-                }
-            )
+            h.typeIcon.contentDescription = Setup.nameOf(this@MainActivity, r)
             h.typeIcon.imageTintList = android.content.res.ColorStateList.valueOf(MaterialColors.getColor(h.typeIcon, foregroundColor))
 
             val parts = ArrayList<String>()

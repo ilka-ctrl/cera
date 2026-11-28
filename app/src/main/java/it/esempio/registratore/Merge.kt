@@ -203,6 +203,9 @@ object Merge {
                     }
                 }
             }
+            // 2b) At the joint: the first part fades out and the second fades in (30 ms each),
+            // so there is no "click" where the two meet. The length doesn't change (texts stay in place).
+            smoothJoint(mergedFile, bytesA, bytesB, hz)
             progressCallback(65)
 
             // 3) If both were already compressed, the merged one is compressed too.
@@ -215,6 +218,30 @@ object Merge {
                 mergedFile
             }
             return Triple(newAudio, durationA, durationA + (bytesB / bytesPerMs).toLong())
+        }
+    }
+
+    /** Fade out / fade in around the joint of a merged 16-bit mono WAV (in place). */
+    private fun smoothJoint(wav: File, bytesA: Long, bytesB: Long, hz: Int) {
+        val n = (hz * 0.030).toInt()
+        val before = minOf(n.toLong(), bytesA / 2).toInt()
+        val after = minOf(n.toLong(), bytesB / 2).toInt()
+        if (before <= 0 || after <= 0) return
+        java.io.RandomAccessFile(wav, "rw").use { f ->
+            val start = 44 + bytesA - before * 2L
+            val buf = ByteArray((before + after) * 2)
+            f.seek(start)
+            f.readFully(buf)
+            for (i in 0 until before + after) {
+                val g = if (i < before) 0.5 + 0.5 * kotlin.math.cos(Math.PI * (i + 1) / before)
+                else 0.5 - 0.5 * kotlin.math.cos(Math.PI * (i - before) / after)
+                val v = ((buf[2 * i + 1].toInt() shl 8) or (buf[2 * i].toInt() and 0xff)).toShort()
+                val w = (v * g).toInt().coerceIn(-32768, 32767)
+                buf[2 * i] = w.toByte()
+                buf[2 * i + 1] = (w shr 8).toByte()
+            }
+            f.seek(start)
+            f.write(buf)
         }
     }
 

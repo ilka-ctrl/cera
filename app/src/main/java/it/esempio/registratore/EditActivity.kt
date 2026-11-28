@@ -67,6 +67,14 @@ class EditActivity : BaseActivity() {
         // Edits go into the "Edited" version: the original stays as it is.
         toolbar.subtitle = getString(if (recording.editedFile != null) R.string.montaggio_su_modificata else R.string.montaggio_su_originale, recording.itemName)
         toolbar.setNavigationOnClickListener { finish() }
+        // Customize tools: order and which ones to show.
+        toolbar.inflateMenu(R.menu.modifica)
+        toolbar.setOnMenuItemClickListener { item ->
+            if (item.itemId == R.id.menu_personalizza_strumenti) {
+                EditTools.customize(this) { buildActions() }
+                true
+            } else false
+        }
         waveform = findViewById(R.id.ondaSelezione)
         txtSelection = findViewById(R.id.txtSelezione)
         txtPosition = findViewById(R.id.txtPosizioneMontaggio)
@@ -203,7 +211,13 @@ class EditActivity : BaseActivity() {
     // Actions
     // ------------------------------------------------------------------
 
-    private class EditAction(val iconView: Int, val titleText: Int, val jobDescription: Int, val enabledFlag: Boolean = true, val dangerous: Boolean = false, val doIt: () -> Unit)
+    private class EditAction(
+        val key: String, val iconView: Int, val titleText: Int, val jobDescription: Int, val enabledFlag: Boolean = true,
+        val dangerous: Boolean = false,
+        /** Replaces the description (for example "Undo: Delete selection"). */
+        val detail: String? = null,
+        val doIt: () -> Unit,
+    )
 
     private fun buildActions() {
         if (!::itemsList.isInitialized) return
@@ -215,17 +229,17 @@ class EditActivity : BaseActivity() {
         section(
             R.string.sezione_taglio,
             listOf(
-                EditAction(R.drawable.ic_elimina, R.string.mod_elimina, R.string.mod_elimina_desc, sel) {
+                EditAction("delete", R.drawable.ic_elimina, R.string.mod_elimina, R.string.mod_elimina_desc, sel) {
                     onConfirm(R.string.mod_elimina, getString(R.string.mod_elimina_conferma, Library.formatDuration(waveform.selTo - waveform.selFrom))) {
                         send(RecorderService.OP_DELETE, waveform.selFrom, waveform.selTo)
                     }
                 },
-                EditAction(R.drawable.ic_ritaglia, R.string.mod_tieni, R.string.mod_tieni_desc, sel) {
+                EditAction("keep", R.drawable.ic_ritaglia, R.string.mod_tieni, R.string.mod_tieni_desc, sel) {
                     onConfirm(R.string.mod_tieni, getString(R.string.mod_tieni_conferma)) {
                         send(RecorderService.OP_KEEP, waveform.selFrom, waveform.selTo)
                     }
                 },
-                EditAction(R.drawable.ic_dividi, R.string.mod_dividi, R.string.mod_dividi_desc, durationValue > 3_000) {
+                EditAction("split", R.drawable.ic_dividi, R.string.mod_dividi, R.string.mod_dividi_desc, durationValue > 3_000) {
                     if (waveform.positionMs !in 1_000..(durationValue - 1_000)) {
                         Toast.makeText(this, R.string.mod_dividi_punto, Toast.LENGTH_LONG).show()
                         return@EditAction
@@ -234,42 +248,55 @@ class EditActivity : BaseActivity() {
                         send(RecorderService.OP_SPLIT, waveform.positionMs, 0)
                     }
                 },
-                EditAction(R.drawable.ic_silenzi, R.string.mod_silenzi, R.string.mod_silenzi_desc) { askSilences() },
+                EditAction("silences", R.drawable.ic_silenzi, R.string.mod_silenzi, R.string.mod_silenzi_desc) { askSilences() },
             ),
         )
         section(
             R.string.sezione_pulizia,
             listOf(
                 EditAction(
-                    R.drawable.ic_rumore, R.string.mod_rumore,
+                    "noise", R.drawable.ic_rumore, R.string.mod_rumore,
                     if (profile != null) R.string.mod_rumore_desc else R.string.mod_rumore_senza_profilo, profile != null,
                 ) { effect(Effects.Kind.NOISE) },
-                EditAction(R.drawable.ic_profilo, R.string.mod_profilo, R.string.mod_profilo_desc, sel) {
+                EditAction("profile", R.drawable.ic_profilo, R.string.mod_profilo, R.string.mod_profilo_desc, sel) {
                     send(RecorderService.OP_PROFILE, waveform.selFrom, waveform.selTo, dispose = false)
                     Toast.makeText(this, R.string.profilo_in_corso, Toast.LENGTH_SHORT).show()
                 },
-                EditAction(R.drawable.ic_penna, R.string.mod_penna, R.string.mod_penna_desc) { effect(Effects.Kind.PEN) },
-                EditAction(R.drawable.ic_filtro, R.string.mod_passa_alto, R.string.mod_passa_alto_desc) { effect(Effects.Kind.HIGH_PASS) },
+                EditAction("pen", R.drawable.ic_penna, R.string.mod_penna, R.string.mod_penna_desc) { effect(Effects.Kind.PEN) },
+                EditAction("highpass", R.drawable.ic_filtro, R.string.mod_passa_alto, R.string.mod_passa_alto_desc) { effect(Effects.Kind.HIGH_PASS) },
+                EditAction("deess", R.drawable.ic_modo_speech_bubble, R.string.mod_deess, R.string.mod_deess_desc) { effect(Effects.Kind.DEESS) },
+                EditAction("dereverb", R.drawable.ic_modo_classical_building, R.string.mod_riverbero, R.string.mod_riverbero_desc) { effect(Effects.Kind.DEREVERB) },
             ),
         )
         section(
             R.string.sezione_volume,
             listOf(
-                EditAction(R.drawable.ic_compressore, R.string.mod_compressore, R.string.mod_compressore_desc) { effect(Effects.Kind.COMPRESSOR) },
-                EditAction(R.drawable.ic_normalizza, R.string.mod_normalizza, R.string.mod_normalizza_desc) { effect(Effects.Kind.NORMALIZE) },
-                EditAction(R.drawable.ic_volume, R.string.mod_amplifica, R.string.mod_amplifica_desc) { askAmplify() },
-                EditAction(R.drawable.ic_equalizzatore, R.string.mod_eq, R.string.mod_eq_desc) { effect(Effects.Kind.VOICE_EQ) },
+                EditAction("compressor", R.drawable.ic_compressore, R.string.mod_compressore, R.string.mod_compressore_desc) { effect(Effects.Kind.COMPRESSOR) },
+                EditAction("normalize", R.drawable.ic_normalizza, R.string.mod_normalizza, R.string.mod_normalizza_desc) { effect(Effects.Kind.NORMALIZE) },
+                EditAction("amplify", R.drawable.ic_volume, R.string.mod_amplifica, R.string.mod_amplifica_desc) { askAmplify() },
+                EditAction("eq", R.drawable.ic_equalizzatore, R.string.mod_eq, R.string.mod_eq_desc) { effect(Effects.Kind.VOICE_EQ) },
+                EditAction("level", R.drawable.ic_persone, R.string.mod_livella, R.string.mod_livella_desc) { effect(Effects.Kind.LEVEL) },
+                EditAction("fade", R.drawable.ic_onda, R.string.mod_dissolvenze, R.string.mod_dissolvenze_desc) { askFade() },
             ),
         )
-        if (Editing.hasBackup(recording)) {
+        // Undo: the last edit, and the history to go back several steps at once.
+        val history = if (Editing.hasBackup(recording)) Editing.history(recording) else emptyList()
+        if (history.isNotEmpty()) {
             section(
                 R.string.sezione_annulla,
-                listOf(
-                    EditAction(R.drawable.ic_annulla, R.string.mod_annulla, R.string.mod_annulla_desc, dangerous = true) {
+                listOfNotNull(
+                    EditAction(
+                        "undo", R.drawable.ic_annulla, R.string.mod_annulla, R.string.mod_annulla_desc, dangerous = true,
+                        detail = getString(R.string.annulla_cosa, stepName(history[0])),
+                    ) {
                         onConfirm(R.string.mod_annulla, getString(R.string.mod_annulla_conferma)) {
-                            send(RecorderService.OP_UNDO, 0, 0)
+                            send(RecorderService.OP_UNDO, 1, 0)
                         }
                     },
+                    if (history.size > 1) EditAction(
+                        "undo", R.drawable.ic_cronologia, R.string.cronologia_modifiche, R.string.cronologia_modifiche_desc,
+                        detail = resources.getQuantityString(R.plurals.cronologia_passi, history.size, history.size),
+                    ) { showHistory(history) } else null,
                 ),
             )
         }
@@ -278,7 +305,11 @@ class EditActivity : BaseActivity() {
         }
     }
 
-    private fun section(titleText: Int, actionsList: List<EditAction>) {
+    private fun section(titleText: Int, allActions: List<EditAction>) {
+        // The user's order, without the hidden tools ("Undo" is always there); an empty section disappears.
+        val hiddenOnes = EditTools.hidden(this)
+        val actionsList = EditTools.arrange(this, allActions) { it.key }.filter { it.key == "undo" || it.key !in hiddenOnes }
+        if (actionsList.isEmpty()) return
         itemsList.addView(TextView(this).apply {
             setText(titleText)
             setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleSmall)
@@ -293,7 +324,7 @@ class EditActivity : BaseActivity() {
             row.findViewById<ImageView>(R.id.iconaVoce).setImageResource(a.iconView)
             row.findViewById<TextView>(R.id.testoVoce).setText(a.titleText)
             row.findViewById<TextView>(R.id.descrizioneVoce).apply {
-                setText(a.jobDescription)
+                if (a.detail != null) text = a.detail else setText(a.jobDescription)
                 visibility = View.VISIBLE
             }
             val activate = a.enabledFlag && !busy
@@ -320,7 +351,9 @@ class EditActivity : BaseActivity() {
             Effects.Kind.NOISE to R.string.mod_rumore, Effects.Kind.PEN to R.string.mod_penna,
             Effects.Kind.HIGH_PASS to R.string.mod_passa_alto, Effects.Kind.COMPRESSOR to R.string.mod_compressore,
             Effects.Kind.NORMALIZE to R.string.mod_normalizza, Effects.Kind.AMPLIFY to R.string.mod_amplifica,
-            Effects.Kind.VOICE_EQ to R.string.mod_eq,
+            Effects.Kind.VOICE_EQ to R.string.mod_eq, Effects.Kind.DEESS to R.string.mod_deess,
+            Effects.Kind.LEVEL to R.string.mod_livella, Effects.Kind.DEREVERB to R.string.mod_riverbero,
+            Effects.Kind.FADE to R.string.mod_dissolvenze,
         )
         onConfirm(titles[kind] ?: R.string.modifica_audio, getString(R.string.effetto_conferma)) {
             send(RecorderService.OP_EFFECT + kind.name, 0, 0, valueNum)
@@ -331,15 +364,24 @@ class EditActivity : BaseActivity() {
         val viewOf = layoutInflater.inflate(R.layout.dialogo_valore, null)
         val slider: Slider = viewOf.findViewById(R.id.sliderValore)
         val txt: TextView = viewOf.findViewById(R.id.txtValore)
-        slider.valueFrom = -12f
-        slider.valueTo = 18f
+        val explain: TextView = viewOf.findViewById(R.id.txtSpiegazioneValore)
+        slider.valueFrom = -24f
+        slider.valueTo = 24f
         slider.stepSize = 1f
         slider.value = 6f
         slider.contentDescription = getString(R.string.mod_amplifica)
         slider.setLabelFormatter { v -> getString(R.string.db, if (v > 0) "+${v.toInt()}" else v.toInt().toString()) }
+        // The voice level now (the loudest 5% of the recording), to show where it would end up.
+        val voiceDb = waveform.peaks?.takeIf { it.isNotEmpty() }?.let { Waveform.percentile(it, 0.95) / 255.0 * 80 - 80 }
+        explain.visibility = View.VISIBLE
+        fun after(v: Int) = voiceDb?.let { it + v }
         fun reveal() {
             val v = slider.value.toInt()
-            txt.text = getString(R.string.db, if (v > 0) "+$v" else v.toString())
+            val change = getString(R.string.db, if (v > 0) "+$v" else v.toString())
+            val now = voiceDb
+            txt.text = change
+            explain.text = if (now != null) getString(R.string.volume_da_a, "%.0f".format(now), "%.0f".format(now + v))
+            else getString(R.string.mod_amplifica_desc)
         }
         slider.addOnChangeListener { _, _, _ -> reveal() }
         reveal()
@@ -347,7 +389,104 @@ class EditActivity : BaseActivity() {
             .setTitle(R.string.mod_amplifica)
             .setView(viewOf)
             .setPositiveButton(R.string.continua) { _, _ ->
-                send(RecorderService.OP_EFFECT + Effects.Kind.AMPLIFY.name, 0, 0, slider.value)
+                val v = slider.value.toInt()
+                fun apply() = send(RecorderService.OP_EFFECT + Effects.Kind.AMPLIFY.name, 0, 0, v.toFloat())
+                // Too loud: the voice would go past -6 dB (squeezed by the limiter, it can distort),
+                // or a very large boost (the background noise rises as much). Ask first, like the privacy notices.
+                val result = after(v)
+                if (v > 12 || (v > 0 && result != null && result > -6)) {
+                    MaterialAlertDialogBuilder(this)
+                        .setIcon(R.drawable.ic_avviso)
+                        .setTitle(R.string.volume_alto_titolo)
+                        .setMessage(
+                            if (result != null) getString(R.string.volume_alto_testo, "+$v", "%.0f".format(result))
+                            else getString(R.string.volume_alto_testo_senza, "+$v")
+                        )
+                        .setPositiveButton(R.string.volume_alto_procedi) { _, _ -> apply() }
+                        .setNegativeButton(R.string.annulla, null)
+                        .show()
+                } else {
+                    apply()
+                }
+            }
+            .setNegativeButton(R.string.annulla, null)
+            .show()
+    }
+
+
+    /** The name of an edit in the history ("Delete selection", "De-esser", ...), from its OP_* code. */
+    private fun stepName(step: Editing.Step): String {
+        val op = step.operation
+        val res = when {
+            op == RecorderService.OP_DELETE -> R.string.mod_elimina
+            op == RecorderService.OP_KEEP -> R.string.mod_tieni
+            op == RecorderService.OP_SPLIT -> R.string.mod_dividi
+            op == RecorderService.OP_SILENCES -> R.string.mod_silenzi
+            op.startsWith(RecorderService.OP_EFFECT) -> when (runCatching { Effects.Kind.valueOf(op.removePrefix(RecorderService.OP_EFFECT)) }.getOrNull()) {
+                Effects.Kind.NOISE -> R.string.mod_rumore
+                Effects.Kind.PEN -> R.string.mod_penna
+                Effects.Kind.HIGH_PASS -> R.string.mod_passa_alto
+                Effects.Kind.COMPRESSOR -> R.string.mod_compressore
+                Effects.Kind.NORMALIZE -> R.string.mod_normalizza
+                Effects.Kind.AMPLIFY -> R.string.mod_amplifica
+                Effects.Kind.VOICE_EQ -> R.string.mod_eq
+                Effects.Kind.DEESS -> R.string.mod_deess
+                Effects.Kind.LEVEL -> R.string.mod_livella
+                Effects.Kind.DEREVERB -> R.string.mod_riverbero
+                Effects.Kind.FADE -> R.string.mod_dissolvenze
+                null -> R.string.modifica_audio
+            }
+            else -> R.string.modifica_audio
+        }
+        return getString(res)
+    }
+
+    /** The edit history: tap a step to go back to before it (all the later ones are undone too). */
+    private fun showHistory(history: List<Editing.Step>) {
+        val timeFormat = java.text.SimpleDateFormat("d MMM · HH:mm", java.util.Locale.getDefault())
+        Sheet.reveal(
+            this,
+            getString(R.string.cronologia_modifiche),
+            getString(R.string.cronologia_spiegazione),
+            history.mapIndexed { i, step ->
+                Sheet.Item(
+                    if (i == 0) R.drawable.ic_annulla else R.drawable.ic_cronologia,
+                    getString(R.string.cronologia_prima_di, stepName(step)),
+                    listOf(
+                        timeFormat.format(java.util.Date(step.timeMs)),
+                        resources.getQuantityString(R.plurals.cronologia_annulla_n, i + 1, i + 1),
+                    ).joinToString(" · "),
+                ) {
+                    onConfirm(R.string.cronologia_modifiche, resources.getQuantityString(R.plurals.cronologia_conferma, i + 1, i + 1)) {
+                        send(RecorderService.OP_UNDO, (i + 1).toLong(), 0)
+                    }
+                }
+            },
+        )
+    }
+
+    /** Fades at the start and at the end: how long. */
+    private fun askFade() {
+        val viewOf = layoutInflater.inflate(R.layout.dialogo_valore, null)
+        val slider: Slider = viewOf.findViewById(R.id.sliderValore)
+        val txt: TextView = viewOf.findViewById(R.id.txtValore)
+        val explain: TextView = viewOf.findViewById(R.id.txtSpiegazioneValore)
+        slider.valueFrom = 0.5f
+        slider.valueTo = 10f
+        slider.stepSize = 0.5f
+        slider.value = 2f
+        explain.setText(R.string.dissolvenze_spiegazione)
+        explain.visibility = View.VISIBLE
+        slider.contentDescription = getString(R.string.mod_dissolvenze)
+        slider.setLabelFormatter { v -> "%.1f s".format(v) }
+        fun reveal() { txt.text = getString(R.string.dissolvenze_durata, "%.1f".format(slider.value)) }
+        slider.addOnChangeListener { _, _, _ -> reveal() }
+        reveal()
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.mod_dissolvenze)
+            .setView(viewOf)
+            .setPositiveButton(R.string.continua) { _, _ ->
+                send(RecorderService.OP_EFFECT + Effects.Kind.FADE.name, 0, 0, slider.value)
             }
             .setNegativeButton(R.string.annulla, null)
             .show()

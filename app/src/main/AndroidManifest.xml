@@ -88,6 +88,11 @@
             android:parentActivityName=".MainActivity" />
 
         <activity
+            android:name=".ModeActivity"
+            android:exported="false"
+            android:parentActivityName=".SettingsActivity" />
+
+        <activity
             android:name=".SetupActivity"
             android:exported="false" />
 

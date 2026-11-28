@@ -178,10 +178,11 @@ object Versions {
         removeInfo(recording, "pulitoDa", "mappa", "durataOriginaleMs")
     }
 
-    /** Removes the ability to undo the last edit (the previous backups). */
+    /** Removes the ability to undo the edits (the previous backups and the older steps). */
     fun forgetUndo(recording: Library.Recording) {
         File(recording.base + Editing.BACKUP_SUFFIX).delete()
         Editing.deleteAudioBackups(recording)
+        Editing.forgetHistory(recording)
     }
 
     private fun removeInfo(recording: Library.Recording, vararg keyList: String) {

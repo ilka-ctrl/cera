@@ -18,8 +18,10 @@ import kotlin.math.min
  * which stays a WAV while working (nothing to decode and re-compress on every edit: that's what
  * makes edits fast) and is compressed later, when leaving the recording.
  *
- * Before each edit a backup is saved (a single level) for "Undo last edit":
- * the texts in a (small) zip and the previous audio just moved aside (instant).
+ * Before each edit a backup is saved for "Undo": the texts in a (small) zip and the previous audio
+ * just moved aside (instant). The latest one sits next to the recording (".precedente.zip", ".prec.*");
+ * the older ones (up to [MAX_STEPS] in all) are kept in the recording's history folder, "modifiche/<n>",
+ * and come back one at a time when undoing.
  * Everything must be called off the main thread.
  */
 object Editing {
@@ -39,10 +41,77 @@ object Editing {
     private const val FADE_MS = 6
 
     // ------------------------------------------------------------------
-    // Backup for undo
+    // Backup for undo, with a history of several steps
     // ------------------------------------------------------------------
 
+    /** How many edits can be undone. Each step keeps the previous audio: space is the limit. */
+    const val MAX_STEPS = 5
+
+    /** What the next edit is (set by RecorderService before calling): shown in the history. */
+    @Volatile var nextLabel: String = ""
+
     fun hasBackup(recording: Library.Recording) = File(recording.base + BACKUP_SUFFIX).exists()
+
+    /** One edit that can be undone: what it was ([operation], a RecorderService.OP_* code) and when. */
+    class Step(val operation: String, val timeMs: Long)
+
+    private fun stepsDir(recording: Library.Recording) = File(recording.historyDir, "modifiche")
+
+    /** The older steps (beyond the latest), most recent first. */
+    private fun olderSlots(recording: Library.Recording): List<File> =
+        stepsDir(recording).listFiles { f -> f.isDirectory }?.sortedByDescending { it.name.toLongOrNull() ?: 0 }.orEmpty()
+
+    private fun readStep(zip: File): Step? = try {
+        val p = java.util.Properties()
+        ZipInputStream(zip.inputStream().buffered()).use { z ->
+            while (true) {
+                val e = z.nextEntry ?: break
+                if (e.name == MANIFEST_ENTRY) { p.load(z); break }
+            }
+        }
+        Step(p.getProperty("operazione").orEmpty(), p.getProperty("quando")?.toLongOrNull() ?: zip.lastModified())
+    } catch (_: Exception) {
+        null
+    }
+
+    /** All the edits that can be undone, the most recent first (the first one is "Undo"). */
+    fun history(recording: Library.Recording): List<Step> {
+        val latest = File(recording.base + BACKUP_SUFFIX)
+        if (!latest.exists()) return emptyList()
+        return listOfNotNull(readStep(latest)) + olderSlots(recording).mapNotNull { readStep(File(it, "precedente.zip")) }
+    }
+
+    /** Moves the latest backup into the history (before saving a new one), keeping at most [MAX_STEPS] - 1 there. */
+    private fun pushLatest(recording: Library.Recording) {
+        val latest = File(recording.base + BACKUP_SUFFIX)
+        if (!latest.exists()) return
+        val dir = stepsDir(recording)
+        var slot = File(dir, System.currentTimeMillis().toString())
+        while (slot.exists()) slot = File(dir, ((slot.name.toLongOrNull() ?: 0) + 1).toString())
+        if (!slot.mkdirs()) throw IOException("cronologia delle modifiche non salvata")
+        if (!latest.renameTo(File(slot, "precedente.zip"))) throw IOException("cronologia delle modifiche non salvata")
+        for (s in AUDIO_BACKUPS) {
+            val f = File(recording.base + s)
+            if (f.exists() && !f.renameTo(File(slot, s.removePrefix(".")))) throw IOException("cronologia delle modifiche non salvata")
+        }
+        olderSlots(recording).drop(MAX_STEPS - 1).forEach { it.deleteRecursively() }
+    }
+
+    /** After undoing: the most recent older step becomes the latest backup again. */
+    private fun popOlder(recording: Library.Recording) {
+        val slot = olderSlots(recording).firstOrNull() ?: return
+        File(slot, "precedente.zip").renameTo(File(recording.base + BACKUP_SUFFIX))
+        for (s in AUDIO_BACKUPS) {
+            val f = File(slot, s.removePrefix("."))
+            if (f.exists()) f.renameTo(File(recording.base + s))
+        }
+        slot.deleteRecursively()
+    }
+
+    /** Removes the whole history (the older steps; the latest backup is removed by the caller). */
+    fun forgetHistory(recording: Library.Recording) {
+        stepsDir(recording).deleteRecursively()
+    }
 
     fun deleteAudioBackups(recording: Library.Recording) {
         AUDIO_BACKUPS.forEach { File(recording.base + it).delete() }
@@ -53,8 +122,11 @@ object Editing {
      * @param withOriginal the original audio too (for operations that replace it, like splitting)
      */
     private fun saveBackup(recording: Library.Recording, withOriginal: Boolean) {
+        pushLatest(recording)
         deleteAudioBackups(recording)
         val manifestProps = java.util.Properties()
+        manifestProps.setProperty("operazione", nextLabel)
+        manifestProps.setProperty("quando", System.currentTimeMillis().toString())
         val edited = recording.editedFile
         if (edited != null) manifestProps.setProperty("mod", edited.extension)
         val moveDenoised = recording.denoised.exists() && (recording.denoisedFromEdited || withOriginal)
@@ -137,6 +209,8 @@ object Editing {
             for ((s, f) in extracted) f.renameTo(File(recording.base + s))
             copyFile.delete()
             deleteAudioBackups(recording)
+            // The step before becomes the one "Undo" goes back to.
+            popOlder(recording)
             DebugLog.writeOut("editing", "${recording.itemName}: previous version restored")
         } finally {
             extracted.forEach { (_, f) -> if (f.exists()) f.delete() }
@@ -156,8 +230,12 @@ object Editing {
      * the one already there, or decoded from the compressed audio into a temporary file.
      * @return the file and "is temporary", or null if cancelled
      */
-    fun fullWav(ctx: Context, recording: Library.Recording, cancelled: () -> Boolean, progressCallback: (Int) -> Unit): Pair<File, Boolean>? {
-        val sourceFile = recording.current.takeIf { it.exists() } ?: throw IOException("audio mancante")
+    fun fullWav(ctx: Context, recording: Library.Recording, cancelled: () -> Boolean, progressCallback: (Int) -> Unit): Pair<File, Boolean>? =
+        fullWav(ctx, recording, recording.current, cancelled, progressCallback)
+
+    /** Like the one above, from a chosen version ([source]: original, edited or without noise). */
+    fun fullWav(ctx: Context, recording: Library.Recording, source: File, cancelled: () -> Boolean, progressCallback: (Int) -> Unit): Pair<File, Boolean>? {
+        val sourceFile = source.takeIf { it.exists() } ?: throw IOException("audio mancante")
         Wav.readIn(sourceFile)?.let { if (it.channelCount == 1 && it.bit == 16) return sourceFile to false }
         val hz = audioSampleRate(sourceFile).takeIf { it in 8_000..48_000 } ?: 48_000
         val tmp = tempFile(recording, "decodifica")

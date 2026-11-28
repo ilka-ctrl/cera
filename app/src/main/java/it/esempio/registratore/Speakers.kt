@@ -125,6 +125,26 @@ object Speakers {
     const val TEACHER = "Docente"
     const val QUESTION = "Intervento"
 
+    /**
+     * The labels are saved in Italian ("Docente", "Intervento", "Persona 2"): they are also the keys
+     * of the corrections. On screen and in shared text they are shown in the app's language;
+     * names typed by the user stay as they are.
+     */
+    fun displayName(ctx: android.content.Context, label: String): String = when {
+        label == TEACHER -> ctx.getString(R.string.chi_docente)
+        label == QUESTION -> ctx.getString(R.string.chi_intervento)
+        label.startsWith("Persona ") && label.removePrefix("Persona ").toIntOrNull() != null ->
+            ctx.getString(R.string.chi_persona_n, label.removePrefix("Persona ").toInt())
+        else -> label
+    }
+
+    /** A transcript with labels ("Docente:\n…"), with the labels in the app's language. */
+    fun localizeText(ctx: android.content.Context, text: String): String =
+        text.lines().joinToString("\n") { line ->
+            // A label line is short and ends with ":" (names typed by the user are left as they are).
+            if (line.endsWith(":") && line.length < 40) displayName(ctx, line.removeSuffix(":")) + ":" else line
+        }
+
     /** Text with labels, merging consecutive pieces from the same person. */
     fun labeledText(segments: List<Segment>, labels: List<String>): String {
         val sb = StringBuilder()

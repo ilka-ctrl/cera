@@ -1022,7 +1022,7 @@ class DetailActivity : BaseActivity() {
     private fun showVersion(v: Library.TranscriptVersion) {
         val m = (24 * resources.displayMetrics.density).toInt()
         val textValue = TextView(this).apply {
-            text = v.textToShow().ifBlank { getString(R.string.niente_testo) }
+            text = Speakers.localizeText(this@DetailActivity, v.textToShow()).ifBlank { getString(R.string.niente_testo) }
             setTextIsSelectable(true)
             setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
             setPadding(m, m / 3, m, m / 2)
@@ -1202,7 +1202,7 @@ class DetailActivity : BaseActivity() {
             val p = paragraphs[positionValue]
             if (p.tagLabel != null) {
                 h.tagLabel.visibility = View.VISIBLE
-                h.tagLabel.text = p.tagLabel
+                h.tagLabel.text = Speakers.displayName(this@DetailActivity, p.tagLabel)
                 h.tagLabel.setTextColor(labelColor(h.tagLabel, p.tagLabel))
             } else {
                 h.tagLabel.visibility = View.GONE

@@ -319,6 +319,8 @@ class RecorderService : Service() {
     @Volatile private var audioBytes = 0L
     @Volatile private var recordingHz = SAMPLE_RATE
     private var recordingKind = Library.TYPE_OTHER
+    /** The user mode of the current recording (Settings › Recording), or null for the built-in ones. */
+    private var recordingMode: Modes.Mode? = null
     private var recordingPeople = PEOPLE_NONE
     /** The ongoing recording has live transcription (otherwise the screen shows only the waveform). */
     @Volatile var liveTranscription = true
@@ -474,14 +476,21 @@ class RecorderService : Service() {
     // Recording
     // ------------------------------------------------------------------
 
-    private fun record(folder: String, kind: String, agendaEvent: String? = null, people: Int = PEOPLE_NONE) {
+    private fun record(folder: String, requestedKind: String, agendaEvent: String? = null, people: Int = PEOPLE_NONE) {
         if (phase != Phase.IDLE) {
             statusMessage = getString(R.string.occupato)
             notifyListeners()
             return
         }
+        // A user mode records like the closest built-in type, with its own transcription choice.
+        val mode = Modes.find(this, requestedKind)
+        val kind = mode?.baseKind ?: requestedKind
         val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
-        val live = prefs.getBoolean(KEY_LIVE_TRANSCRIPTION, true)
+        val live = when (mode?.transcription) {
+            Modes.TRANSCRIBE_LIVE -> true
+            Modes.TRANSCRIBE_AFTER, Modes.TRANSCRIBE_NONE -> false
+            else -> prefs.getBoolean(KEY_LIVE_TRANSCRIPTION, true)
+        }
         val withParakeet = live && prefs.getString(KEY_LIVE_ENGINE, ENGINE_SERVICE) == ENGINE_PARAKEET
         val service = if (live && !withParakeet) chosenService(this) else null
         if (live && !withParakeet && service == null) {
@@ -516,6 +525,7 @@ class RecorderService : Service() {
         audioBytes = 0
         paused = false
         recordingKind = kind
+        recordingMode = mode
         recordingPeople = people
         liveTranscription = live
         // Always at 48 kHz: the saved audio keeps the high frequencies of the voice too. Live transcription
@@ -550,6 +560,7 @@ class RecorderService : Service() {
         }
         tr?.begin()
         Library.fromBase(this, base).setInfo("tipo", kind)
+        if (mode != null) Library.fromBase(this, base).setInfo("modalita", mode.id)
         if (kind == Library.TYPE_INTERVIEW) Library.fromBase(this, base).setInfo("persone", people.toString())
         if (tr != null) Library.fromBase(this, base).setInfo("motore", if (withParakeet) Library.ENGINE_PARAKEET else Library.ENGINE_LIVE)
         Library.fromBase(this, base).setInfo("inizio", recordingStartMs.toString())
@@ -661,11 +672,23 @@ class RecorderService : Service() {
         versionValue++
         if (base != null && File("$base.wav").exists()) {
             // Without live transcription: transcribe now (if set that way), before the rest.
-            val transcribeAfter = !liveTranscription &&
-                getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(KEY_TRANSCRIBE_AFTER, true)
+            val mode = recordingMode
+            val transcribeAfter = !liveTranscription && when (mode?.transcription) {
+                Modes.TRANSCRIBE_AFTER -> true
+                Modes.TRANSCRIBE_NONE -> false
+                else -> getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(KEY_TRANSCRIBE_AFTER, true)
+            }
             if (transcribeAfter) queue.addLast(Job.Transcribe(base))
             val hasText = segments.isNotEmpty() || transcribeAfter
-            when (recordingKind) {
+            if (mode != null) {
+                // User mode: its own choices.
+                if (hasText) when (mode.speakers) {
+                    Modes.SPEAKERS_LECTURE -> queue.addLast(Job.Speakers(base, -1, ifNeeded = true))
+                    Modes.SPEAKERS_INTERVIEW -> if (recordingPeople != PEOPLE_NONE) queue.addLast(Job.Speakers(base, recordingPeople, ifNeeded = true))
+                }
+                if (mode.denoise) queue.addLast(Job.Denoise(base))
+                if (!mode.raw) queue.addLast(Job.Compress(base))
+            } else when (recordingKind) {
                 // Lecture: lecturer and contributions, then compressed audio.
                 Library.TYPE_LECTURE -> {
                     if (hasText) queue.addLast(Job.Speakers(base, -1, ifNeeded = true))
@@ -1214,15 +1237,40 @@ class RecorderService : Service() {
      * The audio can't get better than it was: switching to interview makes it uncompressed,
      * but it stays at the quality it was recorded with.
      */
-    private fun changeType(base: String, kind: String, people: Int) {
+    private fun changeType(base: String, requestedKind: String, people: Int) {
         val recording = Library.fromBase(this, base)
         if (!recording.audio.exists()) {
             statusMessage = getString(R.string.audio_mancante)
             notifyListeners()
             return
         }
+        // A user mode: saved as its closest built-in type, plus the mode (for name and icon).
+        val mode = Modes.find(this, requestedKind)
+        val kind = mode?.baseKind ?: requestedKind
         recording.setInfo("tipo", kind)
+        if (mode != null) {
+            recording.setInfo("modalita", mode.id)
+        } else if (recording.info().getProperty("modalita") != null) {
+            // Changed by hand to a built-in type: it no longer belongs to a user mode.
+            recording.setInfo("modalita", "")
+        }
         if (kind == Library.TYPE_INTERVIEW) recording.setInfo("persone", people.toString())
+        if (mode != null) {
+            DebugLog.writeOut("type", "${recording.itemName}: now a user mode (${DebugLog.typeName(kind)})")
+            val hasText = recording.segments.exists()
+            // Same jobs as at the end of a recording made with that mode.
+            if (mode.raw) addItem(Job.Convert(base, raw = true))
+            if (hasText) when (mode.speakers) {
+                Modes.SPEAKERS_LECTURE -> addItem(Job.Speakers(base, -1, ifNeeded = true))
+                Modes.SPEAKERS_INTERVIEW -> if (people != PEOPLE_NONE) addItem(Job.Speakers(base, people, ifNeeded = true))
+            }
+            if (mode.speakers == Modes.SPEAKERS_INTERVIEW && people == PEOPLE_NONE) recording.removeSpeakers()
+            if (mode.denoise) addItem(Job.Denoise(base))
+            if (!mode.raw) addItem(Job.Compress(base))
+            versionValue++
+            notifyListeners()
+            return
+        }
         DebugLog.writeOut("type", "${recording.itemName}: now ${DebugLog.typeName(kind)}" + if (kind == Library.TYPE_INTERVIEW) " ($people people)" else "")
         val hasText = recording.segments.exists()
         when (kind) {
@@ -1295,11 +1343,15 @@ class RecorderService : Service() {
 
     private fun editOp(l: Job.Edit) {
         val recording = Library.fromBase(this, l.base)
+        // What this edit is, for the edit history (OP_* code, the effect included).
+        Editing.nextLabel = l.operation
         inBackground {
             val outcome: String? = when {
                 l.operation == OP_UNDO -> {
-                    Editing.restore(recording)
-                    getString(R.string.modifica_annullata)
+                    // fromPos = how many steps back (from the edit history); at least one.
+                    val steps = l.fromPos.toInt().coerceIn(1, Editing.MAX_STEPS)
+                    repeat(steps) { if (Editing.hasBackup(recording)) Editing.restore(recording) }
+                    if (steps == 1) getString(R.string.modifica_annullata) else getString(R.string.modifiche_annullate, steps)
                 }
                 l.operation == OP_DELETE -> {
                     val durationValue = recording.durationMs

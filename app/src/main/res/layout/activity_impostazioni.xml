@@ -281,6 +281,20 @@
                 style="@style/Spiegazione"
                 android:layout_marginTop="0dp"
                 android:text="@string/nero_assoluto_spiegazione" />
+
+            <it.esempio.registratore.AnimatedSwitch
+                android:id="@+id/swAnimazioneApertura"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="56dp"
+                android:text="@string/animazione_apertura"
+                android:textAppearance="?attr/textAppearanceBodyLarge" />
+
+            <TextView
+                style="@style/Spiegazione"
+                android:layout_marginTop="0dp"
+                android:text="@string/animazione_apertura_desc" />
             </LinearLayout>
 
             <!-- Material You: the system colors (from the phone wallpaper) -->

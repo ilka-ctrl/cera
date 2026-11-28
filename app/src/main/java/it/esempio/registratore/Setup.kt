@@ -23,6 +23,9 @@ object Setup {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(RecorderService.PREFS, Context.MODE_PRIVATE)
 
+    /** Built-in categories plus the modes created by the user, in display order. */
+    fun allKinds(ctx: Context): List<String> = CATEGORIES + Modes.all(ctx).map { it.id }
+
     /** The enabled categories (at least one). */
     fun categories(ctx: Context): List<String> {
         val p = prefs(ctx)
@@ -31,9 +34,9 @@ object Setup {
             // Before this setting there was only "Offer Lecture mode".
             if (p.getBoolean(RecorderService.KEY_SHOW_LECTURE, true)) CATEGORIES else CATEGORIES - Library.TYPE_LECTURE
         } else {
-            savedOnes.split(',').filter { it in CATEGORIES }
+            savedOnes.split(',')
         }
-        return CATEGORIES.filter { it in activeOnes }.ifEmpty { listOf(Library.TYPE_OTHER) }
+        return allKinds(ctx).filter { it in activeOnes }.ifEmpty { listOf(Library.TYPE_OTHER) }
     }
 
     /**
@@ -44,7 +47,7 @@ object Setup {
         val nowMs = categories(ctx).toMutableSet()
         if (activate) nowMs.add(kind) else nowMs.remove(kind)
         if (nowMs.isEmpty()) return false
-        prefs(ctx).edit().putString(KEY_CATEGORIES, CATEGORIES.filter { it in nowMs }.joinToString(",")).apply()
+        prefs(ctx).edit().putString(KEY_CATEGORIES, allKinds(ctx).filter { it in nowMs }.joinToString(",")).apply()
         return true
     }
 
@@ -107,13 +110,28 @@ object Setup {
         prefs(ctx).edit().putBoolean(KEY_SETUP_DONE, true).apply()
     }
 
+    /** Icon of a category or of a user mode. */
+    fun iconFor(ctx: Context, kind: String): Int = Modes.find(ctx, kind)?.let { Modes.iconRes(it.icon) } ?: iconView(kind)
+
+    /** Icon of a recording: its mode if it has one, otherwise its type. */
+    fun iconOf(ctx: Context, r: Library.Recording): Int {
+        val p = r.info()
+        return Modes.find(ctx, p.getProperty("modalita"))?.let { Modes.iconRes(it.icon) } ?: iconView(p.getProperty("tipo") ?: Library.TYPE_OTHER)
+    }
+
+    /** Name of a recording's mode or type (for screen readers and exports). */
+    fun nameOf(ctx: Context, r: Library.Recording): String {
+        val p = r.info()
+        return Modes.find(ctx, p.getProperty("modalita"))?.name ?: itemName(ctx, p.getProperty("tipo") ?: Library.TYPE_OTHER)
+    }
+
     fun iconView(kind: String) = when (kind) {
         Library.TYPE_LECTURE -> R.drawable.ic_lezione
         Library.TYPE_INTERVIEW -> R.drawable.ic_persone
         else -> R.drawable.ic_mic
     }
 
-    fun itemName(ctx: Context, kind: String): String = ctx.getString(
+    fun itemName(ctx: Context, kind: String): String = Modes.find(ctx, kind)?.name ?: ctx.getString(
         when (kind) {
             Library.TYPE_LECTURE -> R.string.tipo_reg_lezione
             Library.TYPE_INTERVIEW -> R.string.tipo_reg_intervista
@@ -121,7 +139,7 @@ object Setup {
         }
     )
 
-    fun jobDescription(ctx: Context, kind: String): String = ctx.getString(
+    fun jobDescription(ctx: Context, kind: String): String = Modes.find(ctx, kind)?.let { Modes.describe(ctx, it) } ?: ctx.getString(
         when (kind) {
             Library.TYPE_LECTURE -> R.string.categoria_lezione_desc
             Library.TYPE_INTERVIEW -> R.string.categoria_intervista_desc

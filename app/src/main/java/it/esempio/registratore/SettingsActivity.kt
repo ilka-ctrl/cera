@@ -50,18 +50,22 @@ class SettingsActivity : BaseActivity() {
     // Recording: categories and microphone
     // ------------------------------------------------------------------
 
-    /** A row with a switch for each category; the last enabled one can't be turned off. */
+    /**
+     * A row with a switch for each category, built-in or created by the user; the last enabled one
+     * can't be turned off. Tapping a user mode opens it for editing; at the bottom, "New mode".
+     */
     private fun setupCategories() {
         val container: LinearLayout = findViewById(R.id.contenitoreCategorie)
+        container.removeAllViews()
         val rows = LinkedHashMap<String, SettingRow>()
         fun updateLocks() {
             val activeOnes = Setup.categories(this)
             // If only one is left, its switch is locked (on).
             for ((kind, r) in rows) r.switchView.isEnabled = !(activeOnes.size == 1 && kind in activeOnes)
         }
-        for (kind in Setup.CATEGORIES) {
-            rows[kind] = SettingRow.addItem(
-                container, Setup.iconView(kind), Setup.itemName(this, kind), Setup.jobDescription(this, kind),
+        for (kind in Setup.allKinds(this)) {
+            val r = SettingRow.addItem(
+                container, Setup.iconFor(this, kind), Setup.itemName(this, kind), Setup.jobDescription(this, kind),
                 switchView = kind in Setup.categories(this),
                 onChanged = { r, yes ->
                     if (!Setup.setCategory(this, kind, yes)) {
@@ -71,8 +75,26 @@ class SettingsActivity : BaseActivity() {
                     updateLocks()
                 },
             )
+            Modes.find(this, kind)?.let { mode ->
+                // The switch still turns it on and off; the rest of the row opens its settings.
+                r.viewOf.setOnClickListener { ModeActivity.open(this, mode) }
+                Accessibility.labelActions(r.viewOf, click = getString(R.string.modo_modifica))
+            }
+            rows[kind] = r
         }
+        SettingRow.addItem(container, R.drawable.ic_aggiungi, getString(R.string.modo_nuova), getString(R.string.modo_nuova_desc), onPress = {
+            ModeActivity.open(this, null)
+        })
         Groups.groupItems(container)
+        // User modes: swipe left to delete (red trash), right for their settings (grey).
+        for ((kind, r) in rows) {
+            val mode = Modes.find(this, kind) ?: continue
+            SwipeActions.attach(
+                r.viewOf, getString(R.string.elimina), getString(R.string.modo_modifica),
+                onDelete = { reset -> ModeActivity.askDelete(this, mode, onDeleted = { setupCategories() }, onCancel = reset) },
+                onSettings = { ModeActivity.open(this, mode) },
+            )
+        }
         updateLocks()
     }
 
@@ -454,8 +476,6 @@ class SettingsActivity : BaseActivity() {
         // After the initial setup was redone, or after installing a service.
         if (::micContainer.isInitialized) {
             setupTranscription()
-            val c: LinearLayout = findViewById(R.id.contenitoreCategorie)
-            c.removeAllViews()
             setupCategories()
         }
     }
@@ -489,6 +509,11 @@ class SettingsActivity : BaseActivity() {
             Appearance.setBlack(this, v)
             if (Appearance.dark(this)) recreate()
         }
+
+        // Opening animation (the wax drop that becomes the seal): it can be turned off.
+        val swOpening: MaterialSwitch = findViewById(R.id.swAnimazioneApertura)
+        swOpening.isChecked = Appearance.openingAnimation(this)
+        swOpening.setOnCheckedChangeListener { _, v -> Appearance.setOpeningAnimation(this, v) }
 
         // Colors: Material You (from the system) or a seed color picked here.
         val swMaterialYou: MaterialSwitch = findViewById(R.id.swMaterialYou)

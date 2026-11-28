@@ -7,4 +7,7 @@
     <!-- Cera icon: sealing wax on paper -->
     <color name="cera_sigillo">#B3261E</color>
     <color name="cera_sfondo">#FBEAE5</color>
+    <!-- Opening animation (splash screen) -->
+    <color name="cera_splash_sfondo">#FBEAE5</color>
+    <color name="cera_splash_sigillo">#B3261E</color>
 </resources>

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Content of the "recording mode" screen, in two steps:
+    1. name and icon; 2. settings (transcription, who is speaking, audio), as cards.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1">
+
+    <!-- Step 1: name and icon -->
+    <ScrollView
+        android:id="@+id/passoNomeModo"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="24dp">
+
+            <!-- The chosen icon, large, like in Android's Modes -->
+            <ImageView
+                android:id="@+id/iconaModoScelta"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_gravity="center_horizontal"
+                android:background="@drawable/sfondo_icona_impostazione"
+                android:importantForAccessibility="no"
+                android:padding="24dp"
+                app:tint="?attr/colorOnSecondaryContainer" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/campoNomeModo"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:hint="@string/modo_nome">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/testoNomeModo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionDone"
+                    android:inputType="textCapSentences"
+                    android:maxLength="30"
+                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/TitoloSezione"
+                android:text="@string/modo_icona" />
+
+            <!-- Filled by the code: rows of icons -->
+            <LinearLayout
+                android:id="@+id/grigliaIconeModo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Step 2: settings, as cards -->
+    <ScrollView
+        android:id="@+id/passoOpzioniModo"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp">
+
+            <!-- Summary: icon and name chosen in step 1 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp">
+
+                <ImageView
+                    android:id="@+id/iconaRiepilogoModo"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/sfondo_icona_impostazione"
+                    android:importantForAccessibility="no"
+                    android:padding="14dp"
+                    app:tint="?attr/colorOnSecondaryContainer" />
+
+                <TextView
+                    android:id="@+id/nomeRiepilogoModo"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_weight="1"
+                    android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/TitoloSezione"
+                android:text="@string/sezione_trascrizione" />
+
+            <LinearLayout
+                android:id="@+id/scelteTrascrizioneModo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                style="@style/TitoloSezione"
+                android:text="@string/modo_interlocutori" />
+
+            <LinearLayout
+                android:id="@+id/scelteInterlocutoriModo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                style="@style/TitoloSezione"
+                android:text="@string/sezione_audio" />
+
+            <LinearLayout
+                android:id="@+id/opzioniAudioModo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

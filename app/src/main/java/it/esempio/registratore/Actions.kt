@@ -19,7 +19,7 @@ object Actions {
 
     fun shareText(a: Activity, recording: Library.Recording) {
         val file = if (recording.speakers.exists()) recording.speakers else recording.textValue
-        val transcription = if (file.exists()) file.readText() else ""
+        val transcription = if (file.exists()) Speakers.localizeText(a, file.readText()) else ""
         val notes = Notes.fullText(recording.base)
         if (transcription.isBlank() && notes.isEmpty()) {
             Toast.makeText(a, R.string.niente_testo, Toast.LENGTH_SHORT).show()
@@ -429,13 +429,7 @@ object Actions {
                     c.folder.takeIf { it.isNotEmpty() && it != recording.folder }?.let { Folders.tagLabel(a, it) },
                 ).joinToString(" · ")
                 // Same icon as the main list: the recording type.
-                row.findViewById<android.widget.ImageView>(R.id.iconaUnisci).setImageResource(
-                    when (c.kind) {
-                        Library.TYPE_LECTURE -> R.drawable.ic_lezione
-                        Library.TYPE_INTERVIEW -> R.drawable.ic_persone
-                        else -> R.drawable.ic_mic
-                    }
-                )
+                row.findViewById<android.widget.ImageView>(R.id.iconaUnisci).setImageResource(Setup.iconOf(a, c))
                 row.findViewById<TextView>(R.id.ordineUnisci).text =
                     a.getString(if (c.startMs < startPos) R.string.unisci_prima else R.string.unisci_dopo)
                 row.setOnClickListener {
@@ -632,7 +626,9 @@ object Actions {
             Toast.makeText(a, R.string.occupata, Toast.LENGTH_LONG).show()
             return
         }
-        val currentOne = recording.kind ?: Library.TYPE_OTHER
+        // The current one: the user mode if it has one, otherwise the built-in type.
+        val currentOne = recording.info().getProperty("modalita")?.takeIf { Modes.find(a, it) != null }
+            ?: recording.kind ?: Library.TYPE_OTHER
         fun voice(kind: String, iconView: Int, titleText: Int, desc: Int, begin: () -> Unit) = Sheet.Item(
             iconView, a.getString(titleText),
             if (kind == currentOne) a.getString(R.string.tipo_attuale) else a.getString(desc),
@@ -661,7 +657,16 @@ object Actions {
                 voice(Library.TYPE_INTERVIEW, R.drawable.ic_persone, R.string.tipo_reg_intervista, R.string.cambia_in_intervista) {
                     askPeople(a) { send(Library.TYPE_INTERVIEW, it) }
                 },
-            ),
+            ) + Modes.all(a).map { m ->
+                // The modes created by the user (Settings › Recording).
+                Sheet.Item(
+                    Modes.iconRes(m.icon), m.name,
+                    if (m.id == currentOne) a.getString(R.string.tipo_attuale) else Modes.describe(a, m),
+                    enabledFlag = m.id != currentOne || m.speakers == Modes.SPEAKERS_INTERVIEW,
+                ) {
+                    if (m.speakers == Modes.SPEAKERS_INTERVIEW) askPeople(a) { send(m.id, it) } else send(m.id)
+                }
+            },
         )
     }
 }

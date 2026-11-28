@@ -23,6 +23,7 @@ object Appearance {
 
     private const val KEY_THEME = "aspetto_tema"
     private const val KEY_BLACK = "aspetto_nero"
+    private const val KEY_OPENING = "animazione_apertura"
     private const val KEY_COLOR = "aspetto_colore"
     /** The last color picked (kept even when Material You is turned back on). */
     private const val KEY_SEED = "aspetto_seme"
@@ -69,6 +70,22 @@ object Appearance {
     fun setThemeMode(ctx: Context, themeValue: String) {
         prefs(ctx).edit().putString(KEY_THEME, themeValue).putInt(KEY_VERSION, versionValue(ctx) + 1).apply()
         AppCompatDelegate.setDefaultNightMode(nightMode(themeValue))   // recreates the open screens by itself
+    }
+
+    /** The opening animation (wax drop that becomes the seal); off = the seal is shown still. */
+    fun openingAnimation(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_OPENING, true)
+
+    /**
+     * Android remembers the opening-screen theme for the next launches (setSplashScreenTheme):
+     * the default one is animated, Theme.Registratore.AperturaStatica is not.
+     */
+    fun setOpeningAnimation(a: Activity, yes: Boolean) {
+        prefs(a).edit().putBoolean(KEY_OPENING, yes).apply()
+        try {
+            a.splashScreen.setSplashScreenTheme(if (yes) android.content.res.Resources.ID_NULL else R.style.Theme_Registratore_AperturaStatica)
+        } catch (e: Exception) {
+            DebugLog.reportError("appearance", "splash theme", e)
+        }
     }
 
     fun setBlack(ctx: Context, black: Boolean) {

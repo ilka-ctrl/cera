@@ -12,9 +12,21 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:enforceNavigationBarContrast">false</item>
 
+        <!-- Opening animation, played by Android while the app starts (splash_animato: a drop of wax
+             becomes the seal and gets stamped); OpeningAnimation keeps it until the end, then fades it. -->
+        <item name="android:windowSplashScreenBackground">@color/cera_splash_sfondo</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_animato</item>
+        <item name="android:windowSplashScreenAnimationDuration">900</item>
+
         <item name="materialCardViewFilledStyle">@style/Widget.Registratore.Scheda</item>
         <item name="extendedFloatingActionButtonStyle">@style/Widget.Registratore.FabEsteso</item>
         <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Registratore.Foglio</item>
+    </style>
+
+    <!-- The same theme, but the opening screen shows the seal still (Settings › Appearance › Opening animation off). -->
+    <style name="Theme.Registratore.AperturaStatica">
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_statico</item>
+        <item name="android:windowSplashScreenAnimationDuration">0</item>
     </style>
 
     <!--
