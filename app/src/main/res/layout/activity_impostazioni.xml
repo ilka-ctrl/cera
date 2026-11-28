@@ -48,57 +48,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:orientation="vertical" />
-            <TextView
-                style="@style/TitoloSezione"
-                android:text="@string/sezione_trascrizione" />
 
-            <LinearLayout
-                android:id="@+id/contenitoreTrascrizione"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
-            <TextView
-                android:id="@+id/txtNotaTrascrizione"
-                style="@style/NotaSezione" />
-            <TextView
-                style="@style/TitoloSezione"
-                android:text="@string/sezione_ascolto" />
-
-            <LinearLayout
-                android:id="@+id/contenitoreAscolto"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
-
-            <TextView
-                style="@style/TitoloSezione"
-                android:text="@string/sezione_importazione" />
-
-            <LinearLayout
-                android:id="@+id/contenitoreImportazione"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
-            <TextView
-                style="@style/NotaSezione"
-                android:text="@string/nota_importazione" />
-            <TextView
-                style="@style/TitoloSezione"
-                android:text="@string/sezione_modelli" />
-
-            <LinearLayout
-                android:id="@+id/contenitoreModelli"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
-            <FrameLayout
-                android:id="@+id/contenitoreGuidaModelli"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp" />
-            <TextView
-                style="@style/NotaSezione"
-                android:text="@string/spiegazione_modelli" />
             <TextView
                 style="@style/TitoloSezione"
                 android:text="@string/sezione_audio" />
@@ -160,6 +110,61 @@
                     style="@style/Spiegazione"
                     android:text="@string/formato_spiegazione" />
             </LinearLayout>
+
+            <TextView
+                style="@style/TitoloSezione"
+                android:text="@string/sezione_trascrizione" />
+
+            <LinearLayout
+                android:id="@+id/contenitoreTrascrizione"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+            <TextView
+                android:id="@+id/txtNotaTrascrizione"
+                style="@style/NotaSezione" />
+
+            <TextView
+                style="@style/TitoloSezione"
+                android:text="@string/sezione_modelli" />
+
+            <LinearLayout
+                android:id="@+id/contenitoreModelli"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+            <FrameLayout
+                android:id="@+id/contenitoreGuidaModelli"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" />
+            <TextView
+                style="@style/NotaSezione"
+                android:text="@string/spiegazione_modelli" />
+
+            <TextView
+                style="@style/TitoloSezione"
+                android:text="@string/sezione_importazione" />
+
+            <LinearLayout
+                android:id="@+id/contenitoreImportazione"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+            <TextView
+                style="@style/NotaSezione"
+                android:text="@string/nota_importazione" />
+
+            <TextView
+                style="@style/TitoloSezione"
+                android:text="@string/sezione_ascolto" />
+
+            <LinearLayout
+                android:id="@+id/contenitoreAscolto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
             <TextView
                 style="@style/TitoloSezione"
                 android:text="@string/sezione_profilo_rumore" />
@@ -212,6 +217,7 @@
             </LinearLayout>
 
             <!-- Appearance -->
+
             <TextView
                 style="@style/TitoloSezione"
                 android:text="@string/sezione_aspetto" />
@@ -425,6 +431,7 @@
                     android:layout_weight="1"
                     android:text="@string/cancella_diario" />
             </LinearLayout>
+
             <TextView
                 style="@style/TitoloSezione"
                 android:text="@string/sezione_informazioni" />
@@ -433,6 +440,14 @@
                 android:id="@+id/contenitoreInformazioni"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <!-- Last card: the project on GitHub -->
+            <LinearLayout
+                android:id="@+id/contenitoreGithub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
                 android:orientation="vertical" />
         </LinearLayout>
     </ScrollView>

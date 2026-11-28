@@ -37,6 +37,7 @@ class SettingsActivity : BaseActivity() {
         setupAppearance()
         setupDiagnostics()
         setupAbout()
+        setupGithub()
     }
 
     override fun onStateChanged() {}
@@ -435,6 +436,16 @@ class SettingsActivity : BaseActivity() {
             null
         }
         SettingRow.addItem(c, R.drawable.ic_info, getString(R.string.versione_app), versionValue ?: "?")
+        Groups.groupItems(c)
+    }
+
+    /** At the very bottom: the project on GitHub (code, news, reports, and a star if you like it). */
+    private fun setupGithub() {
+        val c: LinearLayout = findViewById(R.id.contenitoreGithub)
+        c.removeAllViews()
+        SettingRow.addItem(c, R.drawable.ic_github, getString(R.string.github_titolo), getString(R.string.github_desc), onPress = {
+            Project.openRepo(this)
+        })
         Groups.groupItems(c)
     }
 

@@ -500,7 +500,7 @@ Tocca Registra per iniziare</string>
     </plurals>
 
     <!-- Impostazioni audio -->
-    <string name="sezione_audio">Audio</string>
+    <string name="sezione_audio">Qualità e formato dell\'audio</string>
     <string name="qualita_spiegazione">Si registra sempre a 48 kHz; poi l\'audio viene compresso a %1$d kbps (circa %2$d MB all\'ora). Vale per le prossime registrazioni</string>
     <string name="formato_spiegazione">Opus suona meglio a parità di dimensione; M4A si apre con più programmi</string>
     <string name="sezione_profilo_rumore">Profilo del rumore</string>
@@ -667,4 +667,10 @@ Tocca Registra per iniziare</string>
     <string name="modelli_elimina_desc">Occupano %1$d MB. Parakeet e gli altri modelli smetteranno di funzionare finché non li importi di nuovo</string>
     <string name="modelli_elimina_conferma">Parakeet, la riduzione del rumore e il riconoscimento di chi parla smetteranno di funzionare finché non importi di nuovo il pacchetto. Registrazioni e trascrizioni restano.</string>
     <string name="config_parakeet_serve_pacchetto">Per trascrivere con Parakeet importa prima il pacchetto dei modelli: segui i passaggi qui sotto</string>
+    <string name="github_titolo">Cera su GitHub</string>
+    <string name="github_desc">Codice sorgente, novità e segnalazioni. Se l\'app ti piace, lascia una stella: aiuta altre persone a trovarla</string>
+    <string name="config_stella">Sostieni Cera</string>
+    <string name="config_stella_testo">Cera è gratuita, open source e senza pubblicità, e resterà così. Se ti piace, il modo più semplice per sostenerla è una stella su GitHub: mostra che il progetto è utile e aiuta altre persone a scoprirlo.</string>
+    <string name="config_stella_pulsante">Metti una stella su GitHub</string>
+    <string name="config_stella_nota">Si apre nel browser ed è del tutto facoltativo. Lo ritrovi sempre in Impostazioni › Cera su GitHub</string>
 </resources>

@@ -500,7 +500,7 @@
     </plurals>
 
     <!-- Audio settings -->
-    <string name="sezione_audio">Audio</string>
+    <string name="sezione_audio">Audio quality and format</string>
     <string name="qualita_spiegazione">Recording is always at 48 kHz; then the audio is compressed at %1$d kbps (about %2$d MB per hour). Applies to the next recordings</string>
     <string name="formato_spiegazione">Opus sounds better at the same size; M4A opens in more programs</string>
     <string name="sezione_profilo_rumore">Noise profile</string>
@@ -666,4 +666,11 @@
     <string name="modelli_elimina_desc">They take up %1$d MB. Parakeet and the other models will stop working until you import them again</string>
     <string name="modelli_elimina_conferma">Parakeet, noise reduction and speaker detection will stop working until you import the pack again. Your recordings and transcripts stay.</string>
     <string name="config_parakeet_serve_pacchetto">To transcribe with Parakeet, first import the model pack: follow the steps below</string>
+    <string name="url_repo" translatable="false">https://github.com/ilka-ctrl/cera</string>
+    <string name="github_titolo">Cera on GitHub</string>
+    <string name="github_desc">Source code, news and bug reports. If you like the app, leave a star: it helps other people find it</string>
+    <string name="config_stella">Support Cera</string>
+    <string name="config_stella_testo">Cera is free, open source and ad-free, and it will stay that way. If you enjoy it, the simplest way to support it is a star on GitHub: it shows the project is useful, and it helps other people find it.</string>
+    <string name="config_stella_pulsante">Star Cera on GitHub</string>
+    <string name="config_stella_nota">It opens in your browser and is completely optional. You can always find it later in Settings › Cera on GitHub</string>
 </resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Last setup step: the button that opens the project on GitHub, to leave a star. -->
+<com.google.android.material.button.MaterialButton xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/btnStellaGithub"
+    style="@style/Widget.Material3.Button.TonalButton"
+    android:layout_width="match_parent"
+    android:layout_height="64dp"
+    android:layout_marginTop="8dp"
+    android:text="@string/config_stella_pulsante"
+    android:textAppearance="?attr/textAppearanceTitleMedium"
+    app:icon="@drawable/ic_stella"
+    app:iconGravity="textStart"
+    app:iconPadding="12dp"
+    app:iconSize="24dp" />

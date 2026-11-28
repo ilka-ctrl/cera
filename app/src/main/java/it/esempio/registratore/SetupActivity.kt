@@ -18,13 +18,14 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
  * Initial setup, the first time the app is opened (can be redone from the settings):
  *  1. welcome;
  *  2. live transcription with Google, yes or no (with the privacy notice);
- *  3. which categories to use (Lecture, Other, Interview).
+ *  3. which categories to use (Lecture, Other, Interview);
+ *  4. a star on GitHub, if you like the app.
  * Everything can be changed later in the settings.
  */
 class SetupActivity : BaseActivity() {
 
     private var step = 0
-    private val steps = 3
+    private val steps = 4
 
     /** The choice in step 2: null = not chosen yet. */
     private var choice: LiveChoice? = null
@@ -131,7 +132,8 @@ class SetupActivity : BaseActivity() {
         when (step) {
             0 -> stepWelcome()
             1 -> stepTranscription()
-            else -> stepCategories()
+            2 -> stepCategories()
+            else -> stepStar()
         }
         updateNextButton()
         findViewById<ScrollView>(R.id.scorri).scrollTo(0, 0)
@@ -271,5 +273,17 @@ class SetupActivity : BaseActivity() {
         }
         Groups.groupItems(contentBox)
         updateLocks()
+    }
+
+    /** Last step: supporting the project with a star on GitHub (optional, "Start" goes on anyway). */
+    private fun stepStar() {
+        iconView.setImageResource(R.drawable.ic_github)
+        titleText.setText(R.string.config_stella)
+        textValue.setText(R.string.config_stella_testo)
+        val button = LayoutInflater.from(this).inflate(R.layout.pulsante_stella, contentBox, false)
+        button.setOnClickListener { Project.openRepo(this) }
+        contentBox.addView(button)
+        note.setText(R.string.config_stella_nota)
+        note.visibility = View.VISIBLE
     }
 }
