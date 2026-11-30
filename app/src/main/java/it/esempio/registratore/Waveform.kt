@@ -56,6 +56,152 @@ object Waveform {
     /** The normal waveform's values (dB, 0..255) as linear amplitude. */
     val COARSE_AMPLITUDE = FloatArray(256) { Math.pow(10.0, (it / 255.0 * 80 - 80) / 20).toFloat() }
 
+    // --- The height scale ----------------------------------------------------------------------
+    // What fills the height is decided by the voice, not by the loudest noises:
+    //  1. the saturated stretches (wind on the microphone, and the 0.5 s around each saturated moment,
+    //     still very loud) are left out entirely;
+    //  2. the scale is the lower of two levels: the loudest peaks (99.9th percentile) and the voice's
+    //     average volume (99th percentile of the RMS of the moments that aren't silence) × [VOICE_HEADROOM].
+    //     With normal speech the first is lower and nothing changes; a loud noise that doesn't saturate
+    //     (a horn, light wind, a slammed door that lasts) raises the peaks but barely moves the average
+    //     volume of the voice, so the second one keeps the voice tall.
+    // The bars louder than the scale are drawn full height; the saturated ones in the clipping color.
+
+    /** Detail byte (5 ms peak) from which the audio counts as saturated: about -0.5 dBFS. */
+    val SATURATED_DETAIL = compand(0.89f)
+    /** Normal waveform byte (20 ms RMS) from which it counts as saturated: -6 dBFS, only distortion gets there. */
+    const val SATURATED_COARSE = 236
+    /** Peaks of speech in 5 ms are about 1.5–2.5 × its RMS: room for them above the voice level. */
+    const val VOICE_HEADROOM = 2.5f
+    /** Below this (-50 dBFS) a moment is silence and doesn't count for the voice level. */
+    private val SILENT_DETAIL = compand(0.00316f)
+
+    /** Histograms of the 5 ms peaks and RMS for the height scale, fed one moment at a time (also while recording). */
+    class Scale {
+        private val peaks = LongArray(256)
+        private val voice = LongArray(256)
+        private var total = 0L
+        private var voiceTotal = 0L
+        /** The last moments counted (peak << 8 | rms): if saturation arrives, they are taken back out. */
+        private val recent = IntArray(GUARD)
+        private var recentCount = 0
+        private var recentStart = 0
+        /** Moments still to leave out after a saturated one. */
+        private var skip = 0
+
+        fun reset() {
+            peaks.fill(0)
+            voice.fill(0)
+            total = 0
+            voiceTotal = 0
+            recentCount = 0
+            recentStart = 0
+            skip = 0
+        }
+
+        private fun count(packed: Int, sign: Int) {
+            val p = packed shr 8
+            val r = packed and 0xff
+            peaks[p] += sign.toLong()
+            total += sign
+            if (p >= SILENT_DETAIL) {
+                voice[r] += sign.toLong()
+                voiceTotal += sign
+            }
+        }
+
+        fun add(peakByte: Int, rmsByte: Int) {
+            if (peakByte >= SATURATED_DETAIL) {
+                // Saturated: out, and so are the ~0.5 s before it (already counted) and after it.
+                for (k in 0 until recentCount) count(recent[(recentStart + k) % GUARD], -1)
+                recentCount = 0
+                skip = GUARD
+                return
+            }
+            if (skip > 0) {
+                skip--
+                return
+            }
+            val packed = (peakByte shl 8) or rmsByte
+            count(packed, 1)
+            if (recentCount == GUARD) {
+                recentStart = (recentStart + 1) % GUARD
+                recentCount--
+            }
+            recent[(recentStart + recentCount) % GUARD] = packed
+            recentCount++
+        }
+
+        /** The amplitude that fills the height; never less than -40 dB. Everything saturated: full scale. */
+        fun reference(): Float {
+            if (total <= 0) return 1f
+            val loudest = AMPLITUDE[percentileOf(peaks, total, 0.999)]
+            val byVoice = if (voiceTotal > 0) AMPLITUDE[percentileOf(voice, voiceTotal, 0.99)] * VOICE_HEADROOM else loudest
+            return minOf(loudest, byVoice).coerceIn(0.01f, 1f)
+        }
+
+        private fun percentileOf(h: LongArray, n: Long, portion: Double): Int {
+            val target = (n * portion).toLong()
+            var cum = 0L
+            for (k in 0 until 256) {
+                cum += h[k]
+                if (cum >= target) return k
+            }
+            return 255
+        }
+
+        private companion object {
+            /** 100 × 5 ms = 0.5 s */
+            const val GUARD = 100
+        }
+    }
+
+    /**
+     * Like [Scale], for the normal waveform (RMS every 20 ms, in dB): the byte that fills the height.
+     * Saturated stretches out; then the lower of the 99.9th percentile and the voice level (99th
+     * percentile of the moments that aren't silence) plus 2 dB.
+     */
+    fun coarseReferenceByte(values: ByteArray): Int {
+        val guard = 25          // 25 × 20 ms = 0.5 s
+        val excluded = BooleanArray(values.size)
+        for (i in values.indices) {
+            if ((values[i].toInt() and 0xff) >= SATURATED_COARSE) {
+                for (j in maxOf(0, i - guard)..minOf(values.size - 1, i + guard)) excluded[j] = true
+            }
+        }
+        val all = IntArray(256)
+        val voiced = IntArray(256)
+        var n = 0
+        var nv = 0
+        val silent = (( -50.0 + 80) / 80 * 255).toInt()
+        for (i in values.indices) if (!excluded[i]) {
+            val v = values[i].toInt() and 0xff
+            all[v]++
+            n++
+            if (v >= silent) {
+                voiced[v]++
+                nv++
+            }
+        }
+        if (n == 0) return 255
+        fun pct(h: IntArray, count: Int, portion: Double): Int {
+            val threshold = count * portion
+            var cum = 0
+            for (v in 0 until 256) {
+                cum += h[v]
+                if (cum >= threshold) return v
+            }
+            return 255
+        }
+        val loudest = pct(all, n, 0.999)
+        if (nv == 0) return loudest
+        // These bars are themselves average volumes (no peaks to make room for): 2 dB of margin is enough,
+        // in this scale (80 dB over 255) about 6 steps.
+        val byVoice = (pct(voiced, nv, 0.99) + 6).coerceAtMost(255)
+        return minOf(loudest, byVoice)
+    }
+
+
     /** Caches an already computed detailed waveform (for example the one made while recording). */
     fun persistDetail(ctx: Context, audio: File, detail: ByteArray) {
         if (detail.isEmpty()) return
@@ -447,7 +593,7 @@ abstract class WaveformBase(ctx: Context, attrs: AttributeSet?) : View(ctx, attr
             field = v
             if (v != null && v.isNotEmpty()) {
                 // The level that fills the height: the loudest moments (99.9%), not a single click.
-                val ref = Waveform.percentile(v, 0.999)
+                val ref = Waveform.coarseReferenceByte(v)
                 coarseLoudest = Waveform.COARSE_AMPLITUDE[ref].coerceAtLeast(MIN_REFERENCE)
                 if (wasEmpty) startAppear()
             }
@@ -464,7 +610,7 @@ abstract class WaveformBase(ctx: Context, attrs: AttributeSet?) : View(ctx, attr
     private var accPeak = 0f
     private var accSquare = 0f
     private var accN = 0
-    private val histogram = IntArray(256)
+    private val scale = Waveform.Scale()
     /** The level that fills the height (see [updateReference]). */
     private var loudest = 1f
 
@@ -478,7 +624,7 @@ abstract class WaveformBase(ctx: Context, attrs: AttributeSet?) : View(ctx, attr
             accN = 0
             accPeak = 0f
             accSquare = 0f
-            histogram.fill(0)
+            scale.reset()
             if (v != null) appendDetail(v)
             if (wasEmpty && detailCount > 0) startAppear()
             invalidate()
@@ -505,7 +651,7 @@ abstract class WaveformBase(ctx: Context, attrs: AttributeSet?) : View(ctx, attr
             detailBytes[detailCount * 2] = b[i]
             detailBytes[detailCount * 2 + 1] = b[i + 1]
             detailCount++
-            histogram[pb]++
+            scale.add(pb, rb)
             val p = Waveform.AMPLITUDE[pb]
             val r = Waveform.AMPLITUDE[rb]
             if (p > accPeak) accPeak = p
@@ -524,17 +670,9 @@ abstract class WaveformBase(ctx: Context, attrs: AttributeSet?) : View(ctx, attr
         invalidate()
     }
 
-    /** The loudest moments (99.9th percentile of the peaks) fill the height; never less than -40 dB. */
+    /** The loudest moments fill the height, leaving out the saturated stretches (see [Waveform.Scale]). */
     private fun updateReference() {
-        val target = (detailCount * 0.999).toLong()
-        var cum = 0L
-        for (k in 0 until 256) {
-            cum += histogram[k]
-            if (cum >= target) {
-                loudest = Waveform.AMPLITUDE[k].coerceAtLeast(MIN_REFERENCE)
-                return
-            }
-        }
+        loudest = scale.reference().coerceAtLeast(MIN_REFERENCE)
     }
 
     protected fun hasData() = detailCount > 0 || (peaks?.isNotEmpty() == true)
@@ -585,7 +723,8 @@ abstract class WaveformBase(ctx: Context, attrs: AttributeSet?) : View(ctx, attr
             }
             val rms = sqrt(square / (to - from))
             levelSilent = peak < SILENCE
-            levelClipped = peak >= 0.99f
+            // Same threshold as the height scale: from about -0.5 dBFS it's saturated (wind reaches 0.9–1).
+            levelClipped = peak >= SATURATED
             levelHasPeak = true
             levelPeak = (peak / loudest).coerceAtMost(1f)
             levelRms = (rms / loudest).coerceAtMost(levelPeak)
@@ -597,13 +736,16 @@ abstract class WaveformBase(ctx: Context, attrs: AttributeSet?) : View(ctx, attr
         if (from >= p.size) return false
         val to = kotlin.math.ceil(toMs / Waveform.MS_PER_VALUE).toInt().coerceIn(from + 1, p.size)
         var square = 0f
+        var saturated = false
         for (i in from until to) {
-            val a = Waveform.COARSE_AMPLITUDE[p[i].toInt() and 0xff]
+            val b = p[i].toInt() and 0xff
+            val a = Waveform.COARSE_AMPLITUDE[b]
             square += a * a
+            if (b >= Waveform.SATURATED_COARSE) saturated = true
         }
         val rms = sqrt(square / (to - from))
         levelSilent = rms < SILENCE / 2
-        levelClipped = false
+        levelClipped = saturated
         levelHasPeak = false
         levelRms = (rms / coarseLoudest).coerceAtMost(1f)
         levelPeak = levelRms
@@ -615,6 +757,8 @@ abstract class WaveformBase(ctx: Context, attrs: AttributeSet?) : View(ctx, attr
         const val GROUP = 16
         /** -50 dBFS: below this it's silence. */
         const val SILENCE = 0.00316f
+        /** The amplitude of [Waveform.SATURATED_DETAIL]: from here the bar is drawn as saturated. */
+        val SATURATED = Waveform.AMPLITUDE[Waveform.SATURATED_DETAIL]
         /** -40 dBFS: a nearly silent file isn't blown up to full height. */
         const val MIN_REFERENCE = 0.01f
         /** How far a screen-reader swipe moves (like the ±10 buttons). */
@@ -760,9 +904,13 @@ abstract class WaveformBase(ctx: Context, attrs: AttributeSet?) : View(ctx, attr
         alpha = 170
     }
     private val pHaloToPlay = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = pBodyToPlay.color; alpha = 60 }
+    // Saturated audio: the whole bar in the error color (body full, peak halo lighter).
     private val pClipped = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = MaterialColors.getColor(this@WaveformBase, androidx.appcompat.R.attr.colorError)
-        alpha = 210
+    }
+    private val pClippedHalo = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = pClipped.color
+        alpha = 110
     }
     private val minBar = 4 * dens
 
@@ -789,10 +937,10 @@ abstract class WaveformBase(ctx: Context, attrs: AttributeSet?) : View(ctx, attr
         val hr = min(hp, max(minBar, rms * fullHeight) * grow)
         if (hasPeak && hp > hr + 1f) {
             rectF.set(cx - radius, cy - hp / 2, cx + radius, cy + hp / 2)
-            c.drawRoundRect(rectF, radius, radius, if (clipped) pClipped else if (played) pHaloPlayed else pHaloToPlay)
+            c.drawRoundRect(rectF, radius, radius, if (clipped) pClippedHalo else if (played) pHaloPlayed else pHaloToPlay)
         }
         rectF.set(cx - radius, cy - hr / 2, cx + radius, cy + hr / 2)
-        c.drawRoundRect(rectF, radius, radius, if (played) pBodyPlayed else pBodyToPlay)
+        c.drawRoundRect(rectF, radius, radius, if (clipped) pClipped else if (played) pBodyPlayed else pBodyToPlay)
     }
 
     /** Measures [fromMs, toMs) and draws its bar; nothing if there is no data. */

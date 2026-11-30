@@ -752,7 +752,7 @@
         <item quantity="other">The last %d edits will be undone.</item>
     </plurals>
     <string name="esporta_stesso_volume">Same volume as in Cera</string>
-    <string name="esporta_stesso_volume_desc">Cera raises quiet recordings while playing them: the exported file is raised the same way, so it sounds the same in WhatsApp and other apps</string>
+    <string name="esporta_stesso_volume_desc">Cera raises quiet recordings while playing them: the exported file is raised the same way, so it sounds the same in other apps</string>
     <string name="volume_da_a">The voice goes from %1$s dB to %2$s dB</string>
     <string name="volume_alto_titolo">The volume will be very high</string>
     <string name="volume_alto_testo">With %1$s dB the voice reaches about %2$s dB. The loudest parts will be squeezed to avoid going over the maximum, and they can sound distorted; the background noise rises too.\n\nYou can always undo it afterwards.</string>
@@ -764,4 +764,22 @@
     <string name="chi_docente">Lecturer</string>
     <string name="chi_intervento">Question</string>
     <string name="chi_persona_n">Person %1$d</string>
+    <string name="esporta_selezione">Export selection</string>
+    <string name="mod_esporta_selezione">Export selection</string>
+    <string name="mod_esporta_selezione_desc">Save or share only the selected stretch</string>
+    <string name="widget_descrizione">Recording time, waveform and buttons, also on the lock screen</string>
+    <string name="widget_registrazione">Recording</string>
+    <string name="widget_in_pausa">Paused</string>
+    <string name="widget_nessuna">Not recording</string>
+    <string name="widget_apri">Open Cera</string>
+    <string name="widget_registra">Record</string>
+    <string name="widget_segno_aggiunto">%1$s added</string>
+    <plurals name="widget_segni">
+        <item quantity="one">%1$d mark</item>
+        <item quantity="other">%1$d marks</item>
+    </plurals>
+    <plurals name="registrazioni_recuperate">
+        <item quantity="one">An interrupted recording was recovered</item>
+        <item quantity="other">%1$d interrupted recordings were recovered</item>
+    </plurals>
 </resources>

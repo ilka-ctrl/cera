@@ -755,7 +755,7 @@ Tocca Registra per iniziare</string>
         <item quantity="other">Verranno annullate le ultime %d modifiche.</item>
     </plurals>
     <string name="esporta_stesso_volume">Stesso volume di Cera</string>
-    <string name="esporta_stesso_volume_desc">Cera alza le registrazioni a basso volume mentre le ascolti: il file esportato viene alzato allo stesso modo, così su WhatsApp e nelle altre app si sente uguale</string>
+    <string name="esporta_stesso_volume_desc">Cera alza le registrazioni a basso volume mentre le ascolti: il file esportato viene alzato allo stesso modo, così nelle altre app si sente uguale</string>
     <string name="volume_da_a">La voce passa da %1$s dB a %2$s dB</string>
     <string name="volume_alto_titolo">Il volume sarà molto alto</string>
     <string name="volume_alto_testo">Con %1$s dB la voce arriva a circa %2$s dB. Le parti più forti verranno schiacciate per non superare il massimo e potranno sentirsi distorte; anche il rumore di fondo si alza.\n\nPotrai sempre annullare dopo.</string>
@@ -767,4 +767,24 @@ Tocca Registra per iniziare</string>
     <string name="chi_docente">Docente</string>
     <string name="chi_intervento">Intervento</string>
     <string name="chi_persona_n">Persona %1$d</string>
+    <string name="esporta_selezione">Esporta selezione</string>
+    <string name="mod_esporta_selezione">Esporta selezione</string>
+    <string name="mod_esporta_selezione_desc">Salva o condividi solo il tratto selezionato</string>
+    <string name="widget_descrizione">Durata, onda e pulsanti della registrazione, anche sulla schermata di blocco</string>
+    <string name="widget_registrazione">Registrazione</string>
+    <string name="widget_in_pausa">In pausa</string>
+    <string name="widget_nessuna">Nessuna registrazione</string>
+    <string name="widget_apri">Apri Cera</string>
+    <string name="widget_registra">Registra</string>
+    <string name="widget_segno_aggiunto">%1$s aggiunto</string>
+    <plurals name="widget_segni">
+        <item quantity="one">%1$d segno</item>
+        <item quantity="many">%1$d segni</item>
+        <item quantity="other">%1$d segni</item>
+    </plurals>
+    <plurals name="registrazioni_recuperate">
+        <item quantity="one">È stata recuperata una registrazione interrotta</item>
+        <item quantity="many">Sono state recuperate %1$d registrazioni interrotte</item>
+        <item quantity="other">Sono state recuperate %1$d registrazioni interrotte</item>
+    </plurals>
 </resources>

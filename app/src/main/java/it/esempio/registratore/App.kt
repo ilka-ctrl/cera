@@ -15,5 +15,22 @@ class App : Application() {
             DebugLog.reportError("CRASH", "the app closed because of an error", reportError)
             defaultValue?.uncaughtException(thread, reportError)
         }
+
+        // Recordings interrupted by a crash (or by the phone switching off): their WAV gets the right length.
+        Thread {
+            val fixed = try {
+                Recovery.repairAll(this)
+            } catch (e: Exception) {
+                DebugLog.reportError("recovery", "check failed", e)
+                0
+            }
+            if (fixed > 0) {
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    android.widget.Toast.makeText(
+                        this, resources.getQuantityString(R.plurals.registrazioni_recuperate, fixed, fixed), android.widget.Toast.LENGTH_LONG,
+                    ).show()
+                }
+            }
+        }.start()
     }
 }

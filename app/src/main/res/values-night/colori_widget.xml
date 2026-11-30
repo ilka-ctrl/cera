@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_sfondo">@android:color/system_neutral1_900</color>
+    <color name="widget_testo">@android:color/system_neutral1_100</color>
+    <color name="widget_testo_secondario">@android:color/system_neutral2_200</color>
+    <color name="widget_onda">@android:color/system_accent1_200</color>
+    <color name="widget_onda_pausa">@android:color/system_neutral2_500</color>
+    <color name="widget_principale">@android:color/system_accent1_200</color>
+    <color name="widget_su_principale">@android:color/system_accent1_800</color>
+    <color name="widget_tonale">@android:color/system_accent2_700</color>
+    <color name="widget_su_tonale">@android:color/system_accent2_100</color>
+    <color name="widget_punto">#F2B8B5</color>
+    <color name="widget_saturo">#F2B8B5</color>
+</resources>

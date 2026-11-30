@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.ilka_ctrl.cera"
         minSdk = 33 // needed to pass audio to the service and for long sessions
         targetSdk = 35
-        versionCode = 50
-        versionName = "1.40"
+        versionCode = 51
+        versionName = "1.41"
 
         // Only the architecture of modern phones (all Pixels): the app is much smaller.
         ndk {

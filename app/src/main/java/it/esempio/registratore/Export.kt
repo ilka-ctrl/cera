@@ -31,10 +31,18 @@ object Export {
     /** The files of the last export, waiting for the folder. */
     private var pending: List<File> = emptyList()
 
-    private class Part(val fromPos: Long, val a: Long, val titleText: String)
+    /** [selection]: a stretch chosen in Edit audio (named after its times even when it's the only piece). */
+    private class Part(val fromPos: Long, val a: Long, val titleText: String, val selection: Boolean = false)
 
     /** Export: which version (if there is more than one), format, quality and parts, all in one dialog. */
-    fun ask(a: Activity, recording: Library.Recording) = askFormat(a, recording)
+    fun ask(a: Activity, recording: Library.Recording) = askFormat(a, recording, null)
+
+    /**
+     * Exports only [fromMs, toMs) of the version in use (the selection of Edit audio).
+     * No version choice and no parts: it's a single piece, with the transcript of that stretch.
+     */
+    fun askSelection(a: Activity, recording: Library.Recording, fromMs: Long, toMs: Long) =
+        askFormat(a, recording, fromMs until toMs)
 
     /**
      * Same timeline as the version in use? Notes and timed transcript refer to it:
@@ -46,7 +54,7 @@ object Export {
         return source == recording.denoised && recording.denoisedFromEdited == edited
     }
 
-    private fun askFormat(a: Activity, recording: Library.Recording) {
+    private fun askFormat(a: Activity, recording: Library.Recording, selection: LongRange?) {
         val viewOf = a.layoutInflater.inflate(R.layout.dialogo_esporta, null)
         // Versions: one button each (only those that exist); the one in use is chosen at the start.
         val versionRow: View = viewOf.findViewById(R.id.rigaVersione)
@@ -59,7 +67,7 @@ object Export {
         )
         val kinds = Versions.availableVersions(recording)
         for ((t, id) in buttons) viewOf.findViewById<View>(id).visibility = if (t in kinds) View.VISIBLE else View.GONE
-        versionRow.visibility = if (kinds.size > 1) View.VISIBLE else View.GONE
+        versionRow.visibility = if (kinds.size > 1 && selection == null) View.VISIBLE else View.GONE
         val inUse = recording.current
         versionGroup.check(buttons[kinds.firstOrNull { Versions.file(recording, it) == inUse } ?: Versions.Kind.ORIGINAL]!!)
         fun chosenSource(): File {
@@ -128,9 +136,16 @@ object Export {
         }
         versionGroup.addOnButtonCheckedListener { _, _, yes -> if (yes) showVersion() }
         showVersion()
+        // Selection: the stretch chosen in Edit audio (the version in use), always one piece.
+        if (selection != null) {
+            swParts.isChecked = false
+            swParts.visibility = View.GONE
+            txtParts.visibility = View.GONE
+            txtVersion.visibility = View.GONE
+        }
 
         MaterialAlertDialogBuilder(a)
-            .setTitle(R.string.esporta)
+            .setTitle(if (selection != null) R.string.esporta_selezione else R.string.esporta)
             .setView(viewOf)
             .setPositiveButton(R.string.esporta) { _, _ ->
                 val f = when (fmt.checkedButtonId) {
@@ -141,10 +156,17 @@ object Export {
                 val qualityIndex = listOf(R.id.btnQualita0, R.id.btnQualita1, R.id.btnQualita2).indexOf(quality.checkedButtonId).coerceAtLeast(0)
                 prefs.edit().putString("esporta_formato", f).apply()
                 // Whole: up to the end of the chosen version.
-                val source = chosenSource()
+                val source = if (selection != null) inUse else chosenSource()
                 val timeline = sameTimeline(recording, source)
                 a.getSharedPreferences(RecorderService.PREFS, android.content.Context.MODE_PRIVATE).edit().putBoolean(KEY_SAME_VOLUME, swVolume.isChecked).apply()
-                execute(a, recording, source, timeline, swVolume.isChecked, f, qualityIndex, if (timeline && swParts.isChecked && allParts.size > 1) allParts else listOf(Part(0, WHOLE, "")))
+                val parts = when {
+                    selection != null -> listOf(
+                        Part(selection.first, selection.last + 1, "${Library.formatDuration(selection.first)}-${Library.formatDuration(selection.last + 1)}".replace(':', '.'), selection = true),
+                    )
+                    timeline && swParts.isChecked && allParts.size > 1 -> allParts
+                    else -> listOf(Part(0, WHOLE, ""))
+                }
+                execute(a, recording, source, timeline, swVolume.isChecked, f, qualityIndex, parts)
             }
             .setNegativeButton(R.string.annulla, null)
             .show()
@@ -228,7 +250,13 @@ object Export {
                 }
             }
             val lengthMs = Wav.readIn(wav)?.durationMs ?: recording.durationMs
-            val parts = requestedParts.map { if (it.a == WHOLE) Part(it.fromPos, lengthMs, it.titleText) else it }
+            val parts = requestedParts.map {
+                when {
+                    it.a == WHOLE -> Part(it.fromPos, lengthMs, it.titleText)
+                    it.a > lengthMs -> Part(it.fromPos, lengthMs, it.titleText, it.selection)
+                    else -> it
+                }
+            }
             // The transcript only if it matches this version's timeline.
             val segments = if (timeline && recording.segments.exists()) Speakers.readSegments(recording.segments) else emptyList()
             val wholeText = if (timeline && recording.textValue.exists()) recording.textValue.readText() else ""
@@ -242,7 +270,11 @@ object Export {
                 val step = 80 / parts.size
                 val chunk = File(dir, "pezzo_$i.wav")
                 if (!Editing.writeRanges(wav, chunk, listOf(p.fromPos..p.a), cancelled) { progressCallback(portion + it * step / 3 / 100) }) return emptyList()
-                val number = if (parts.size > 1) " - %02d".format(i + 1) + (if (p.titleText.isNotBlank()) " - ${p.titleText}" else "") else ""
+                val number = when {
+                    p.selection -> " - ${p.titleText}"
+                    parts.size > 1 -> " - %02d".format(i + 1) + (if (p.titleText.isNotBlank()) " - ${p.titleText}" else "")
+                    else -> ""
+                }
                 val itemName = Library.cleanName(recording.itemName + number).ifEmpty { ctx.getString(R.string.registrazione_senza_nome) }
                 val dest: File = when (fmt) {
                     "wav" -> File(dir, "$itemName.wav").also { chunk.renameTo(it) }
@@ -259,7 +291,7 @@ object Export {
                 // Transcript of this part (from the timed sentences; otherwise the whole text, if it's a single part).
                 val textValue = if (segments.isNotEmpty()) {
                     segments.filter { it.endMs > p.fromPos && it.startMs < p.a }.joinToString(" ") { it.textValue.trim() }
-                } else if (parts.size == 1) wholeText else ""
+                } else if (parts.size == 1 && !p.selection) wholeText else ""
                 Metadata.writeOut(
                     dest,
                     Metadata.Tag(

@@ -73,11 +73,22 @@ class RecorderService : Service() {
     class Queued(val id: Long, val jobDescription: String, val itemName: String)
 
     companion object {
+        /** The running service (the widget reads the recording state from here). */
+        @Volatile var active: RecorderService? = null
+            private set
+
+        /** How often the WAV header is updated while recording: after a crash at most this much is "unknown". */
+        private const val HEADER_EVERY_MS = 5_000L
+
         const val ACTION_RECORD = "it.esempio.registratore.REGISTRA"
         const val ACTION_STOP = "it.esempio.registratore.FERMA"
         const val ACTION_PAUSE = "it.esempio.registratore.PAUSA"
         const val ACTION_RESUME = "it.esempio.registratore.RIPRENDI"
         const val ACTION_ABORT = "it.esempio.registratore.ANNULLA"
+        /** Adds a mark ("Mark 3") at this point of the recording: from the notification and the widget. */
+        const val ACTION_MARK = "it.esempio.registratore.SEGNO"
+        /** New recording from the widget: no folder, the only category enabled or "Other". */
+        const val ACTION_RECORD_WIDGET = "it.esempio.registratore.REGISTRA_WIDGET"
         const val ACTION_IMPORT = "it.esempio.registratore.IMPORTA"
         const val ACTION_TRANSCRIBE = "it.esempio.registratore.TRASCRIVI"
         const val ACTION_DENOISE = "it.esempio.registratore.PULISCI"
@@ -333,6 +344,7 @@ class RecorderService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        active = this
         wakeLock = (getSystemService(POWER_SERVICE) as PowerManager)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "registratore:lavoro")
             .apply { setReferenceCounted(false) }
@@ -362,6 +374,17 @@ class RecorderService : Service() {
             ACTION_PAUSE -> pauseNow()
             ACTION_RESUME -> resume()
             ACTION_ABORT -> cancelJob()
+            ACTION_MARK -> addMark()
+            ACTION_RECORD_WIDGET -> {
+                if (phase != Phase.IDLE) {
+                    // Already recording or busy (the service is already in the foreground).
+                    android.widget.Toast.makeText(this, R.string.occupato, android.widget.Toast.LENGTH_SHORT).show()
+                } else {
+                    val categories = Setup.categories(this)
+                    val kind = if (categories.size == 1) categories[0] else Library.TYPE_OTHER
+                    record("", kind, fromWidget = true)
+                }
+            }
             ACTION_IMPORT -> intent.data?.let {
                 addItem(Job.Importer(it, intent.getStringExtra(EXTRA_FOLDER).orEmpty(), Importer.originalName(this, it)))
             }
@@ -390,6 +413,7 @@ class RecorderService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
+        if (active === this) active = null
         cancelled = true
         if (phase == Phase.RECORDING || phase == Phase.CLOSING) {
             stopAudio()
@@ -403,6 +427,40 @@ class RecorderService : Service() {
 
     private fun notifyListeners() {
         stateListeners.toList().forEach { it.onStateChanged() }
+        RecordingWidget.refresh(this)
+    }
+
+    /** While recording: the widget's waveform moves (10 frames a second with the screen on). */
+    private val widgetTicker = object : Runnable {
+        override fun run() {
+            if (phase != Phase.RECORDING) return
+            // 10 frames a second (one bar each) while someone can see it; with the screen off only the state.
+            val screenOn = getSystemService(android.os.PowerManager::class.java)?.isInteractive != false
+            if (screenOn) RecordingWidget.frame(this@RecorderService) else RecordingWidget.refresh(this@RecorderService)
+            handler.postDelayed(this, if (screenOn) 100 else 2_000)
+        }
+    }
+
+    /**
+     * The widget started the service with startForegroundService: Android requires it to go to the
+     * foreground anyway, even if the recording can't start. It does, says why, and leaves.
+     */
+    private fun notStartedFromWidget() {
+        android.widget.Toast.makeText(this, statusMessage, android.widget.Toast.LENGTH_LONG).show()
+        if (foregroundColor(ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)) finishInput()
+    }
+
+    /** A mark at the current point, numbered like the ones added from the recording screen. */
+    private fun addMark() {
+        val base = currentBase ?: return
+        if (phase != Phase.RECORDING) return
+        val n = Notes.readIn(base).count { it.textValue.startsWith(getString(R.string.segno)) } + 1
+        val label = getString(R.string.segno_n, n)
+        Notes.addItem(base, Notes.Note(recordingTimeMs(), label))
+        DebugLog.writeOut("recording", "mark added at ${recordingTimeMs() / 1000} s (notification/widget)")
+        android.widget.Toast.makeText(this, getString(R.string.widget_segno_aggiunto, label), android.widget.Toast.LENGTH_SHORT).show()
+        versionValue++
+        notifyListeners()
     }
 
     private fun foregroundColor(kind: Int): Boolean = try {
@@ -446,6 +504,12 @@ class RecorderService : Service() {
             .setSilent(true)
             .setContentIntent(openScreen)
         if (phase == Phase.RECORDING) {
+            val mark = PendingIntent.getService(
+                this, 3,
+                Intent(this, RecorderService::class.java).setAction(ACTION_MARK),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            builder.addAction(0, getString(R.string.segno), mark)
             builder.addAction(0, getString(if (paused) R.string.riprendi else R.string.metti_in_pausa), pauseNow)
         }
         return builder
@@ -462,6 +526,7 @@ class RecorderService : Service() {
 
     /** Nothing more to do: the service leaves the foreground and shuts down as soon as the screens close. */
     private fun finishInput() {
+        handler.removeCallbacks(widgetTicker)
         phase = Phase.IDLE
         currentBase = null
         jobDescription = ""
@@ -476,7 +541,13 @@ class RecorderService : Service() {
     // Recording
     // ------------------------------------------------------------------
 
-    private fun record(folder: String, requestedKind: String, agendaEvent: String? = null, people: Int = PEOPLE_NONE) {
+    private fun record(
+        folder: String,
+        requestedKind: String,
+        agendaEvent: String? = null,
+        people: Int = PEOPLE_NONE,
+        fromWidget: Boolean = false,
+    ) {
         if (phase != Phase.IDLE) {
             statusMessage = getString(R.string.occupato)
             notifyListeners()
@@ -496,11 +567,13 @@ class RecorderService : Service() {
         if (live && !withParakeet && service == null) {
             statusMessage = getString(R.string.nessun_servizio)
             notifyListeners()
+            if (fromWidget) notStartedFromWidget()
             return
         }
         if (withParakeet && !Parakeet.available(this)) {
             statusMessage = getString(R.string.err_parakeet_dal_vivo)
             notifyListeners()
+            if (fromWidget) notStartedFromWidget()
             return
         }
 
@@ -573,6 +646,8 @@ class RecorderService : Service() {
         )
         versionValue++
         notifyListeners()
+        handler.removeCallbacks(widgetTicker)
+        handler.post(widgetTicker)
     }
 
     fun pauseNow() {
@@ -706,6 +781,7 @@ class RecorderService : Service() {
             }
         }
         phase = Phase.IDLE
+        RecordingWidget.refresh(this, force = true)
         nextJob()
     }
 
@@ -731,7 +807,8 @@ class RecorderService : Service() {
         }
         usedMicrophone = Microphones.applyOn(this, rec)
         val wav = try {
-            FileOutputStream(wavFile).also { it.write(ByteArray(44)) }
+            // A valid header right away (length 0, then updated): after a crash the file is already a WAV.
+            FileOutputStream(wavFile).also { it.write(Denoiser.wavHeader(0, hz)) }
         } catch (e: IOException) {
             rec.release()
             return false
@@ -748,8 +825,20 @@ class RecorderService : Service() {
         audioThread = Thread {
             val buf = ByteArray(AUDIO_BLOCK * hz / SAMPLE_RATE)
             var samplesBuf = FloatArray(buf.size / 2)
+            var headerAt = android.os.SystemClock.elapsedRealtime()
             wav.buffered(64 * 1024).use { out ->
                 while (audioRunning) {
+                    // Every few seconds: everything to disk and the real length in the header.
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    if (now - headerAt >= HEADER_EVERY_MS) {
+                        headerAt = now
+                        try {
+                            out.flush()
+                            wav.fd.sync()
+                        } catch (_: IOException) {
+                        }
+                        writeHeader(wavFile, audioBytes, hz)
+                    }
                     if (paused) {
                         Thread.sleep(50)
                         continue

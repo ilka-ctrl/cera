@@ -12,6 +12,9 @@
   <a href="https://rookieenough.github.io/Orion-Data/app/?id=cera"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/get-orion-dark.svg"><img alt="Get it on Orion Store" src=".github/assets/get-orion-light.svg" height="76"></picture></a>
   </p>
   <p>
+    <a href="https://github.com/ilka-ctrl/cera/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/ilka-ctrl/cera/total?style=for-the-badge&label=downloads&labelColor=8C1D18&color=FFB4AB"></a>
+  </p>
+  <p>
     Cera records lectures, interviews and notes, and turns them into searchable text with
     Parakeet, a speech recognition model that runs entirely on your phone.<br>
     No accounts, no cloud, no tracking: the app can't even reach the internet.
@@ -51,9 +54,12 @@ If you pick Google, Cera explains the privacy risks before turning it on. Keep i
 
 ### Recording
 - Three kinds of recording: **lecture**, **interview** and **other**, each with the right quality and processing
+- **Your own recording modes**: name, icon and options (live or later transcription, speakers, raw audio, noise reduction)
 - 48 kHz audio, compressed to Opus or AAC afterwards (about 10–15 MB per hour)
 - Pause and resume, change title and folder while recording, keep recording with the screen off
 - Notes during the recording, and a quick mark from the notification
+- **Widget** for the home screen and the lock screen: start a recording, see the time and the waveform, add a mark, pause, stop
+- **Crash protection**: the audio is saved while you record; if the app or the phone shuts down suddenly, the recording is recovered at the next start
 - Choice of microphone, including USB and Bluetooth ones
 
 <a id="transcription"></a>
@@ -76,10 +82,12 @@ If you pick Google, Cera explains the privacy risks before turning it on. Keep i
 - Background playback with lock-screen and headphone controls
 
 ### Audio editing
-- Cut, keep only a part, split in two, shorten long silences
-- Effects: noise reduction (with a model or a noise profile), compressor, voice filter, pen-noise removal, normalize, amplify
-- The original is never touched, and the last edit can always be undone
-- Transcript, notes and speakers follow the cuts
+- Cut, keep only a part, split in two, shorten long silences, export only the selected part
+- Clean up: noise reduction (with a model or a noise profile), pen-noise removal, high-pass filter, **de-esser**, **reverb reduction**
+- Volume: compressor, normalize, volume in dB (with a warning if it gets too loud), voice equalizer, **even volume** between near and far voices, **fade in and out**
+- **Edit history**: undo up to the last 5 edits
+- Reorder or hide the tools you don't use
+- The original is never touched; transcript, notes and speakers follow the cuts
 
 ### Library
 - Folders with emoji and Material 3 Expressive shapes, favorites
@@ -91,10 +99,14 @@ If you pick Google, Cera explains the privacy risks before turning it on. Keep i
 ### Import and export
 - Import audio and video files (the audio is extracted), share them from other apps, or "Open with" Cera
 - Export to Opus, M4A or WAV with title, date and transcript written inside the file
-- Split the export into parts at your notes
+- Choose which version to export: original, edited or noise-free
+- **Same volume as in Cera**: quiet recordings are raised like during playback, so they sound the same in other apps
+- Split the export into parts at your notes, or export just a selection from the editor
 
 ### Appearance and accessibility
 - Material 3 Expressive, Material You colors or a palette of your choice, pure black dark theme
+- A short opening animation (the logo is a wax seal), which can be turned off
+- Swipe a custom mode left to delete it, right to change its settings
 - English and Italian
 - TalkBack support: waveforms work as seek bars, actions are described, headings and live announcements
 

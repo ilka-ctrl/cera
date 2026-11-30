@@ -142,6 +142,15 @@ class EditActivity : BaseActivity() {
         buildActions()
     }
 
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == Export.REQUEST_FOLDER) {
+            Export.saveToFolder(this, if (resultCode == RESULT_OK) data?.data else null)
+        }
+    }
+
     // ------------------------------------------------------------------
     // Playback
     // ------------------------------------------------------------------
@@ -249,6 +258,12 @@ class EditActivity : BaseActivity() {
                     }
                 },
                 EditAction("silences", R.drawable.ic_silenzi, R.string.mod_silenzi, R.string.mod_silenzi_desc) { askSilences() },
+                // Doesn't change the recording: only the selected stretch is exported.
+                EditAction("export", R.drawable.ic_esporta, R.string.mod_esporta_selezione, R.string.mod_esporta_selezione_desc, sel) {
+                    player?.pause()
+                    updatePlay()
+                    Export.askSelection(this, recording, waveform.selFrom, waveform.selTo)
+                },
             ),
         )
         section(

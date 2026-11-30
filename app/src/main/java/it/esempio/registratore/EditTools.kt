@@ -33,6 +33,7 @@ object EditTools {
             Tool("keep", R.drawable.ic_ritaglia, R.string.mod_tieni),
             Tool("split", R.drawable.ic_dividi, R.string.mod_dividi),
             Tool("silences", R.drawable.ic_silenzi, R.string.mod_silenzi),
+            Tool("export", R.drawable.ic_esporta, R.string.mod_esporta_selezione),
         ),
         R.string.sezione_pulizia to listOf(
             Tool("noise", R.drawable.ic_rumore, R.string.mod_rumore),
