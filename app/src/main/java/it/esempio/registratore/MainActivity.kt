@@ -277,6 +277,22 @@ class MainActivity : BaseActivity() {
         )
     }
 
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        // Cover screen of flip phones: just the recordings and the Record button (no search, filters or tabs).
+        if (Compact.isOn(this)) Compact.gone(this, R.id.barraRicerca, R.id.scorriChip, R.id.navigazione)
+    }
+
+    /** The folder chosen for "Export › Save to folder" (from the long-press menu). */
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == Export.REQUEST_FOLDER) {
+            Export.saveToFolder(this, if (resultCode == RESULT_OK) data?.data else null)
+        }
+    }
+
     override fun onStop() {
         super.onStop()
         handler.removeCallbacksAndMessages(null)

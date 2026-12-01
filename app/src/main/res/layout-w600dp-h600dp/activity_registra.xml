@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/radice"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- Tablets and open foldables: waveform and live transcript together on the left (no tabs needed),
+         title, folder, marks, time and controls on the right. -->
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:menu="@menu/registra"
+        app:navigationContentDescription="@string/indietro"
+        app:navigationIcon="@drawable/ic_indietro"
+        app:title="@string/registrazione" />
+
+
+    <TextView
+        android:id="@+id/txtAvviso"
+            android:accessibilityLiveRegion="polite"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="8dp"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorTertiary"
+        android:visibility="gone" />
+
+
+    <LinearLayout
+        android:id="@+id/dueColonne"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/vistaAudio"
+                style="?attr/materialCardViewFilledStyle"
+                android:layout_width="match_parent"
+                android:layout_height="260dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                app:cardCornerRadius="28dp">
+
+                <it.esempio.registratore.WaveformZoom
+                    android:id="@+id/ondaDalVivo"
+                    android:layout_width="match_parent"
+                    android:layout_height="180dp"
+                    android:layout_gravity="center_vertical"
+                    android:enabled="false"
+                    android:importantForAccessibility="no" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/vistaTesto"
+                style="?attr/materialCardViewFilledStyle"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="8dp"
+                android:layout_weight="1"
+                app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                app:cardCornerRadius="28dp">
+
+                <ScrollView
+                    android:id="@+id/scroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:paddingStart="20dp"
+                    android:paddingTop="20dp"
+                    android:paddingEnd="20dp"
+                    android:paddingBottom="20dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/txtTesto"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:lineSpacingMultiplier="1.2"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:textSize="18sp" />
+
+                        <TextView
+                            android:id="@+id/txtParziale"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:lineSpacingMultiplier="1.2"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:textSize="18sp" />
+                    </LinearLayout>
+                </ScrollView>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="360dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="12dp"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="8dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingStart="24dp"
+                    android:paddingEnd="24dp"
+                    android:paddingBottom="0dp">
+
+                    <!-- Title: tap to change it, even while recording -->
+                    <TextView
+                        android:id="@+id/txtNome"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:drawablePadding="8dp"
+                        android:ellipsize="middle"
+                        android:gravity="center"
+                        android:maxLines="2"
+                        android:minHeight="48dp"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        app:drawableEndCompat="@drawable/ic_modifica"
+                        app:drawableTint="?attr/colorOnSurfaceVariant" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        app:chipSpacingHorizontal="8dp">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipCartella"
+                            style="@style/Widget.Registratore.Chip.Azione"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/nessuna_cartella"
+                            app:chipIcon="@drawable/ic_cartella" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipNote"
+                            style="@style/Widget.Registratore.Chip.Azione"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:visibility="gone"
+                            app:chipIcon="@drawable/ic_note" />
+
+</com.google.android.material.chip.ChipGroup>
+                </LinearLayout>
+
+                <!-- Audio / Transcript tabs -->
+                <include
+                    layout="@layout/schede"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <!-- Status: red dot + "Recording" / "Paused" -->
+                    <LinearLayout
+                        android:id="@+id/statoRec"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:background="@drawable/sfondo_etichetta"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="14dp">
+
+                        <com.google.android.material.loadingindicator.LoadingIndicator
+                            android:id="@+id/caricamento"
+                        android:contentDescription="@string/a11y_caricamento"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_marginEnd="4dp"
+                            android:visibility="gone"
+                            app:indicatorSize="22dp" />
+
+                        <View
+                            android:id="@+id/puntoRec"
+                            android:layout_width="10dp"
+                            android:layout_height="10dp"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/sfondo_punto" />
+
+                        <TextView
+                            android:id="@+id/txtRec"
+                        android:accessibilityLiveRegion="polite"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/rec"
+                            android:textAppearance="?attr/textAppearanceLabelLarge" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/txtTempo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFeatureSettings="tnum"
+                        android:text="0:00"
+                        android:textAppearance="?attr/textAppearanceDisplayMediumEmphasized"
+                        android:textColor="?attr/colorOnSurface" />
+
+                </LinearLayout>
+
+                <!-- Takes the free height: the controls stay at the bottom, where the thumb is -->
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:minHeight="16dp" />
+
+                <!-- Controls: one full row each, with icon and name -->
+                <LinearLayout
+                    android:id="@+id/gruppoComandi"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="16dp">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/chipSegno"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="72dp"
+                        android:layout_marginTop="10dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:contentDescription="@string/segna"
+                        android:text="@string/segna"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        app:icon="@drawable/ic_segno"
+                        app:iconGravity="textStart"
+                        app:iconPadding="12dp"
+                        app:iconSize="26dp"
+                        app:shapeAppearance="@style/Forma.Registratore.Grande" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/fabPausa"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="72dp"
+                        android:layout_marginTop="10dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:contentDescription="@string/metti_in_pausa"
+                        android:text="@string/metti_in_pausa"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        app:icon="@drawable/ic_pausa"
+                        app:iconGravity="textStart"
+                        app:iconPadding="12dp"
+                        app:iconSize="26dp"
+                        app:shapeAppearance="@style/Forma.Registratore.Grande" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/fabFerma"
+                        style="@style/Widget.Material3.Button"
+                        android:layout_width="match_parent"
+                        android:layout_height="72dp"
+                        android:layout_marginTop="10dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:contentDescription="@string/ferma"
+                        android:text="@string/ferma"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        app:icon="@drawable/ic_stop"
+                        app:iconGravity="textStart"
+                        app:iconPadding="12dp"
+                        app:iconSize="26dp"
+                        app:shapeAppearance="@style/Forma.Registratore.Grande"
+                        app:backgroundTint="?attr/colorErrorContainer"
+                        app:iconTint="?attr/colorOnErrorContainer"
+                        android:textColor="?attr/colorOnErrorContainer" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/fabNota"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="72dp"
+                        android:layout_marginTop="10dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:contentDescription="@string/aggiungi_nota"
+                        android:text="@string/aggiungi_nota"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
+                        app:icon="@drawable/ic_note"
+                        app:iconGravity="textStart"
+                        app:iconPadding="12dp"
+                        app:iconSize="26dp"
+                        app:shapeAppearance="@style/Forma.Registratore.Grande" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+</LinearLayout>

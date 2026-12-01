@@ -26,6 +26,11 @@ class EditActivity : BaseActivity() {
 
     companion object {
         private const val EXTRA_BASE = "base"
+        /** Which tools tab is open in the side panel (landscape / tablet). */
+        private const val KEY_SECTION = "montaggio_sezione"
+        private const val STATE_FROM = "selezione_da"
+        private const val STATE_TO = "selezione_a"
+        private const val STATE_POSITION = "posizione"
 
         fun openScreen(ctx: Context, base: String) = ctx.startActivity(Intent(ctx, EditActivity::class.java).putExtra(EXTRA_BASE, base))
     }
@@ -36,6 +41,14 @@ class EditActivity : BaseActivity() {
     private lateinit var txtPosition: TextView
     private lateinit var btnPlay: MaterialButton
     private lateinit var itemsList: LinearLayout
+    /**
+     * Landscape and tablet: the tools on a side panel, one section at a time chosen with tabs
+     * (Cut / Clean up / Volume); Undo and History go in the toolbar. Null on the phone held upright.
+     */
+    private var sectionTabs: com.google.android.material.button.MaterialButtonToggleGroup? = null
+    private var shownSection = R.string.sezione_taglio
+    private val panelMode get() = sectionTabs != null
+    private lateinit var toolbarView: MaterialToolbar
     private var player: MediaPlayer? = null
     private var durationValue = 0L
     private val handler = Handler(Looper.getMainLooper())
@@ -69,17 +82,57 @@ class EditActivity : BaseActivity() {
         toolbar.setNavigationOnClickListener { finish() }
         // Customize tools: order and which ones to show.
         toolbar.inflateMenu(R.menu.modifica)
+        toolbarView = toolbar
         toolbar.setOnMenuItemClickListener { item ->
-            if (item.itemId == R.id.menu_personalizza_strumenti) {
-                EditTools.customize(this) { buildActions() }
-                true
-            } else false
+            when (item.itemId) {
+                R.id.menu_personalizza_strumenti -> {
+                    EditTools.customize(this) { buildActions() }
+                    true
+                }
+                R.id.menu_annulla -> {
+                    onConfirm(R.string.mod_annulla, getString(R.string.mod_annulla_conferma)) {
+                        send(RecorderService.OP_UNDO, 1, 0)
+                    }
+                    true
+                }
+                R.id.menu_cronologia -> {
+                    showHistory(if (Editing.hasBackup(recording)) Editing.history(recording) else emptyList())
+                    true
+                }
+                R.id.menu_esporta_selezione -> {
+                    player?.pause()
+                    updatePlay()
+                    Export.askSelection(this, recording, waveform.selFrom, waveform.selTo)
+                    true
+                }
+                else -> false
+            }
         }
         waveform = findViewById(R.id.ondaSelezione)
         txtSelection = findViewById(R.id.txtSelezione)
         txtPosition = findViewById(R.id.txtPosizioneMontaggio)
         btnPlay = findViewById(R.id.btnPlayMontaggio)
         itemsList = findViewById(R.id.listaAzioni)
+        sectionTabs = findViewById(R.id.schedeStrumenti)
+        sectionTabs?.let { group ->
+            val ids = mapOf(
+                R.id.schedaTaglio to R.string.sezione_taglio,
+                R.id.schedaPulizia to R.string.sezione_pulizia,
+                R.id.schedaVolume to R.string.sezione_volume,
+            )
+            val saved = getSharedPreferences(RecorderService.PREFS, MODE_PRIVATE).getInt(KEY_SECTION, 0)
+            shownSection = ids.values.elementAtOrElse(saved) { R.string.sezione_taglio }
+            group.check(ids.entries.first { it.value == shownSection }.key)
+            group.addOnButtonCheckedListener { _, id, checked ->
+                if (!checked) return@addOnButtonCheckedListener
+                shownSection = ids[id] ?: return@addOnButtonCheckedListener
+                getSharedPreferences(RecorderService.PREFS, MODE_PRIVATE).edit()
+                    .putInt(KEY_SECTION, ids.values.indexOf(shownSection)).apply()
+                buildActions()
+                // A new section starts from its first tool (not scrolled halfway under the tabs).
+                (itemsList.parent as? View)?.scrollTo(0, 0)
+            }
+        }
 
         durationValue = recording.durationMs
         waveform.durationMs = durationValue
@@ -95,6 +148,18 @@ class EditActivity : BaseActivity() {
         }
         btnPlay.setOnClickListener { playOrStop() }
         txtPosition.text = Library.formatDuration(0)
+        // Turning the phone recreates the screen: the selection and the position stay where they were.
+        savedInstanceState?.let { st ->
+            val from = st.getLong(STATE_FROM, -1)
+            val to = st.getLong(STATE_TO, -1)
+            if (from >= 0 && to > from) waveform.setRange(from, to)
+            val positionValue = st.getLong(STATE_POSITION, 0)
+            if (positionValue > 0) {
+                waveform.positionMs = positionValue
+                txtPosition.text = Library.formatDuration(positionValue)
+                preparePlayer()?.seekTo(positionValue.toInt())
+            }
+        }
         showSelection()
 
         // Waveform (usually already ready).
@@ -125,6 +190,13 @@ class EditActivity : BaseActivity() {
         buildActions()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLong(STATE_FROM, waveform.selFrom)
+        outState.putLong(STATE_TO, waveform.selTo)
+        outState.putLong(STATE_POSITION, player?.currentPosition?.toLong() ?: waveform.positionMs)
+    }
+
     override fun onStop() {
         super.onStop()
         player?.pause()
@@ -139,7 +211,11 @@ class EditActivity : BaseActivity() {
     }
 
     override fun onStateChanged() {
+        // After an edit the transcript may have moved with the cuts: read it again.
+        transcriptSegments = null
+        transcriptLabels = null
         buildActions()
+        showSelectionText()
     }
 
     @Deprecated("Deprecated in Java")
@@ -207,6 +283,7 @@ class EditActivity : BaseActivity() {
         } else {
             getString(R.string.selezione_suggerimento)
         }
+        showSelectionText()
         // Actions are redrawn only when the selection appears or disappears (not on every finger movement).
         val valid = waveform.selFrom >= 0 && waveform.selTo - waveform.selFrom >= 200
         if (valid != validSelection) {
@@ -234,6 +311,7 @@ class EditActivity : BaseActivity() {
         val busy = service?.isBusy(recording.base) == true
         val profile = NoiseProfile.readIn(this)
         itemsList.removeAllViews()
+        filledSections.clear()
 
         section(
             R.string.sezione_taglio,
@@ -296,7 +374,20 @@ class EditActivity : BaseActivity() {
         )
         // Undo: the last edit, and the history to go back several steps at once.
         val history = if (Editing.hasBackup(recording)) Editing.history(recording) else emptyList()
-        if (history.isNotEmpty()) {
+        if (panelMode) {
+            toolbarView.menu.findItem(R.id.menu_annulla)?.isVisible = history.isNotEmpty()
+            toolbarView.menu.findItem(R.id.menu_cronologia)?.isVisible = history.size > 1
+            toolbarView.menu.findItem(R.id.menu_esporta_selezione)?.apply {
+                isVisible = true
+                isEnabled = sel
+                // Phone in landscape: icon only (the text would take half the toolbar); tablet: icon and text.
+                setShowAsAction(
+                    if (findViewById<View>(R.id.listaCronologia) == null) android.view.MenuItem.SHOW_AS_ACTION_IF_ROOM
+                    else android.view.MenuItem.SHOW_AS_ACTION_IF_ROOM or android.view.MenuItem.SHOW_AS_ACTION_WITH_TEXT,
+                )
+            }
+            showHistoryPanel(history)
+        } else if (history.isNotEmpty()) {
             section(
                 R.string.sezione_annulla,
                 listOfNotNull(
@@ -318,6 +409,32 @@ class EditActivity : BaseActivity() {
         if (busy) {
             for (i in 0 until itemsList.childCount) itemsList.getChildAt(i).alpha = 0.5f
         }
+        updateSectionTabs()
+    }
+
+    /** Sections with at least one visible tool (rebuilt at each [buildActions]). */
+    private val filledSections = mutableSetOf<Int>()
+    private val tabSections = mapOf(
+        R.id.schedaTaglio to R.string.sezione_taglio,
+        R.id.schedaPulizia to R.string.sezione_pulizia,
+        R.id.schedaVolume to R.string.sezione_volume,
+    )
+
+    /**
+     * Side panel: a section whose tools are all hidden loses its tab, and gets it back as soon as one is
+     * shown again. If the open one disappears, the first one left opens.
+     */
+    private fun updateSectionTabs() {
+        val group = sectionTabs ?: return
+        for ((id, section) in tabSections) {
+            group.findViewById<View>(id)?.visibility = if (section in filledSections) View.VISIBLE else View.GONE
+        }
+        group.visibility = if (filledSections.isEmpty()) View.GONE else View.VISIBLE
+        if (shownSection !in filledSections) {
+            val first = tabSections.entries.firstOrNull { it.value in filledSections } ?: return
+            // The tab's listener opens it and rebuilds the list.
+            group.check(first.key)
+        }
     }
 
     private fun section(titleText: Int, allActions: List<EditAction>) {
@@ -325,6 +442,11 @@ class EditActivity : BaseActivity() {
         val hiddenOnes = EditTools.hidden(this)
         val actionsList = EditTools.arrange(this, allActions) { it.key }.filter { it.key == "undo" || it.key !in hiddenOnes }
         if (actionsList.isEmpty()) return
+        filledSections.add(titleText)
+        if (panelMode) {
+            panelSection(titleText, actionsList)
+            return
+        }
         itemsList.addView(TextView(this).apply {
             setText(titleText)
             setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleSmall)
@@ -351,6 +473,113 @@ class EditActivity : BaseActivity() {
             itemsList.addView(row)
         }
     }
+
+    /**
+     * Side panel: only the section chosen with the tabs, as compact rows (icon and name) or, on tablets
+     * ([R.id.listaAzioni] tagged "griglia"), as tiles two by two. The description goes in the long-press tooltip.
+     */
+    private fun panelSection(titleText: Int, actionsList: List<EditAction>) {
+        if (titleText != shownSection) return
+        val busy = service?.isBusy(recording.base) == true
+        val grid = itemsList.tag == "griglia"
+        var pair: LinearLayout? = null
+        for ((i, a) in actionsList.withIndex()) {
+            val tile = layoutInflater.inflate(if (grid) R.layout.tessera_strumento else R.layout.riga_strumento_pannello, itemsList, false)
+            tile.findViewById<ImageView>(R.id.iconaVoce).setImageResource(a.iconView)
+            tile.findViewById<TextView>(R.id.testoVoce).setText(a.titleText)
+            tile.tooltipText = a.detail ?: getString(a.jobDescription)
+            tile.contentDescription = getString(a.titleText) + ". " + (a.detail ?: getString(a.jobDescription))
+            val activate = a.enabledFlag && !busy
+            tile.alpha = if (activate) 1f else 0.45f
+            tile.isEnabled = activate
+            if (activate) {
+                Motion.pressable(tile)
+                tile.setOnClickListener { a.doIt() }
+            }
+            if (!grid) {
+                itemsList.addView(tile)
+                continue
+            }
+            if (i % 2 == 0) {
+                pair = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                itemsList.addView(pair, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            }
+            val d = resources.displayMetrics.density
+            pair!!.addView(tile, LinearLayout.LayoutParams(0, (56 * d).toInt(), 1f).apply {
+                setMargins((4 * d).toInt(), (4 * d).toInt(), (4 * d).toInt(), (4 * d).toInt())
+            })
+            if (i % 2 == 0 && i == actionsList.lastIndex) pair.addView(View(this), LinearLayout.LayoutParams(0, 0, 1f).apply {
+                setMargins((4 * d).toInt(), 0, (4 * d).toInt(), 0)
+            })
+        }
+    }
+
+    /** Tablet: the history always in view, under the tools (tap a step to go back to before it). */
+    private fun showHistoryPanel(history: List<Editing.Step>) {
+        val box = findViewById<LinearLayout>(R.id.listaCronologia) ?: return
+        val title = findViewById<View>(R.id.titoloCronologia)
+        box.removeAllViews()
+        // Always visible on large screens: the panel has room, and it says what can be undone.
+        title?.visibility = View.VISIBLE
+        if (history.isEmpty()) {
+            box.addView(TextView(this).apply {
+                setText(R.string.cronologia_vuota)
+                setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
+                setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant))
+                val d = resources.displayMetrics.density; setPadding((12 * d).toInt(), (4 * d).toInt(), (12 * d).toInt(), (12 * d).toInt())
+            })
+        }
+        findViewById<TextView>(R.id.contaCronologia)?.text = getString(R.string.cronologia_di, history.size, Editing.MAX_STEPS)
+        val timeFormat = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+        for ((i, step) in history.withIndex()) {
+            val row = layoutInflater.inflate(R.layout.riga_cronologia, box, false)
+            row.findViewById<TextView>(R.id.numeroPasso).text = (history.size - i).toString()
+            row.findViewById<TextView>(R.id.nomePasso).text = stepName(step)
+            row.findViewById<TextView>(R.id.oraPasso).text = timeFormat.format(java.util.Date(step.timeMs))
+            row.isActivated = i == 0
+            Motion.pressable(row)
+            row.setOnClickListener {
+                onConfirm(R.string.cronologia_modifiche, resources.getQuantityString(R.plurals.cronologia_conferma, i + 1, i + 1)) {
+                    send(RecorderService.OP_UNDO, (i + 1).toLong(), 0)
+                }
+            }
+            box.addView(row)
+        }
+    }
+
+    /** Tablet: what's said in the selection (or, without one, around the playing point). */
+    private fun showSelectionText() {
+        val view = findViewById<TextView>(R.id.txtTestoSelezione) ?: return
+        val segments = transcriptSegments ?: (if (recording.segments.exists()) Speakers.readSegments(recording.segments) else emptyList())
+            .also { transcriptSegments = it }
+        val labels = transcriptLabels ?: Speakers.readLabels(recording.roles).takeIf { it.size == segments.size }.also { transcriptLabels = it ?: emptyList() }
+        val from: Long
+        val to: Long
+        if (waveform.selFrom >= 0 && waveform.selTo > waveform.selFrom) {
+            from = waveform.selFrom
+            to = waveform.selTo
+        } else {
+            from = maxOf(0, waveform.positionMs - 15_000)
+            to = waveform.positionMs + 15_000
+        }
+        val sb = android.text.SpannableStringBuilder()
+        val accent = MaterialColors.getColor(view, androidx.appcompat.R.attr.colorPrimary)
+        val muted = MaterialColors.getColor(view, com.google.android.material.R.attr.colorOnSurfaceVariant)
+        for ((i, seg) in segments.withIndex()) {
+            if (seg.endMs < from || seg.startMs > to) continue
+            if (sb.isNotEmpty()) sb.append("\n\n")
+            val head = Library.formatDuration(seg.startMs) +
+                (labels?.getOrNull(i)?.let { "  ·  " + Speakers.displayName(this, it) } ?: "")
+            val st = sb.length
+            sb.append(head)
+            sb.setSpan(android.text.style.ForegroundColorSpan(if (labels?.getOrNull(i) != null) accent else muted), st, sb.length, 0)
+            sb.setSpan(android.text.style.RelativeSizeSpan(0.85f), st, sb.length, 0)
+            sb.append("\n").append(seg.textValue)
+        }
+        view.text = if (sb.isEmpty()) getString(if (segments.isEmpty()) R.string.selezione_senza_testo else R.string.selezione_testo_vuoto) else sb
+    }
+    private var transcriptSegments: List<Speakers.Segment>? = null
+    private var transcriptLabels: List<String>? = null
 
     private fun onConfirm(titleText: Int, statusMessage: String, yes: () -> Unit) {
         MaterialAlertDialogBuilder(this)

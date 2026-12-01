@@ -7,6 +7,7 @@ import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -36,6 +37,11 @@ import java.util.Locale
 class DetailActivity : BaseActivity() {
 
     companion object {
+        /** Cover screen: how long a note stays visible after playback reaches it. */
+        private const val NOTE_SHOWN_MS = 6_000L
+        private const val STATE_POSITION = "posizione"
+        private const val STATE_PLAYING = "in_riproduzione"
+        private const val STATE_FILE = "file_in_ascolto"
         const val EXTRA_BASE = "base"
         const val EXTRA_SEARCH = "cerca"
     }
@@ -73,6 +79,12 @@ class DetailActivity : BaseActivity() {
     private val notesAdapter = NotesAdapter()
     private var paragraphs: List<Paragraph> = emptyList()
     private var highlightedIndex = -1
+    /** Cover screen of flip phones: compact layout, notes pop up only when playback reaches them. */
+    private val compact by lazy { Compact.isOn(this) }
+    private var coverNotes: List<Notes.Note> = emptyList()
+    /** Large screens held upright: notes and marks sit in the transcript, at their point. */
+    private val bigPortrait by lazy { findViewById<View>(R.id.verticaleGrande) != null }
+    private var inlineNotes: List<Notes.Note> = emptyList()
 
     private var player: MediaPlayer? = null
     private var playingFile: File? = null
@@ -108,7 +120,7 @@ class DetailActivity : BaseActivity() {
         recording = Library.fromBase(this, base)
         words = Search.words(intent.getStringExtra(EXTRA_SEARCH).orEmpty())
 
-        setContentView(R.layout.activity_dettaglio)
+        setContentView(if (Compact.isOn(this)) R.layout.activity_dettaglio_esterno else R.layout.activity_dettaglio)
         rootDir = findViewById(R.id.radice)
         applyInsets(rootDir)
         toolbar = findViewById(R.id.toolbar)
@@ -133,7 +145,7 @@ class DetailActivity : BaseActivity() {
         noteMarkers = findViewById(R.id.segniNote)
         noteMarkers.onTap = { n ->
             jumpTo(n.ms, begin = true)   // the marks are already in the timings of the file being played
-            Snackbar.make(rootDir, n.textValue.ifBlank { getString(R.string.nota_senza_testo) }, Snackbar.LENGTH_SHORT).show()
+            Snackbar.make(rootDir, n.textValue.ifBlank { getString(R.string.nota_senza_testo) }, Snackbar.LENGTH_SHORT).showUnlessCompact()
         }
         btnSpeed = findViewById(R.id.btnVelocita)
         playbackSpeed = getSharedPreferences(RecorderService.PREFS, MODE_PRIVATE).getFloat("velocita", 1f)
@@ -179,6 +191,12 @@ class DetailActivity : BaseActivity() {
 
         itemsList.layoutManager = LinearLayoutManager(this)
         itemsList.adapter = ConcatAdapter(notesAdapter, paragraphAdapter)
+        // Large screens held upright: "Add note" sits in the transcript header.
+        findViewById<View>(R.id.btnAggiungiNotaTesto)?.setOnClickListener {
+            val hasAudio = recording.audio.exists()
+            val ms = player?.takeIf { hasAudio }?.currentPosition?.toLong()?.let { toTextTime(it) } ?: -1L
+            Notes.ask(this, { recording.base }, if (ms > 0) ms else -1L, null) { updateMarkers() }
+        }
         findViewById<View>(R.id.btnIndietro).setOnClickListener { skipIt(-10_000) }
         findViewById<View>(R.id.btnAvanti).setOnClickListener { skipIt(10_000) }
 
@@ -209,10 +227,42 @@ class DetailActivity : BaseActivity() {
         tabs = Tabs(
             findViewById(R.id.schedaAudio), findViewById(R.id.schedaTesto),
             findViewById(R.id.vistaAudio), findViewById(R.id.vistaTesto), "dettaglio",
+            together = findViewById<View>(R.id.dueColonne) != null,
         )
         zoomWaveform.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> overviewWaveform.visibleMs = zoomWaveform.visibleMs }
 
         reload()
+        restorePlayback(savedInstanceState)
+    }
+
+    // Turning the phone recreates the screen: playback continues from the same point, same version, same state.
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        val p = player
+        outState.putLong(STATE_POSITION, p?.currentPosition?.toLong() ?: zoomWaveform.positionMs)
+        outState.putBoolean(STATE_PLAYING, p?.isPlaying == true)
+        playingFile?.let { outState.putString(STATE_FILE, it.absolutePath) }
+    }
+
+    private fun restorePlayback(state: Bundle?) {
+        if (state == null || playingFile == null) return   // no audio to play
+        val file = state.getString(STATE_FILE)?.let { File(it) }
+        if (file != null && file.exists() && file != playingFile) {
+            switchAudio(file)
+            selectVersionButton(file)
+        }
+        val positionValue = state.getLong(STATE_POSITION, 0L)
+        val playing = state.getBoolean(STATE_PLAYING, false)
+        if (positionValue > 0 || playing) jumpTo(positionValue, begin = playing)
+    }
+
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        if (Compact.isOn(this)) {
+            // Cover screen of flip phones: title, waveform, time and controls; the transcript comes back when it's opened.
+            Compact.gone(this, R.id.gruppoAudio)
+            toolbar.subtitle = null
+        }
     }
 
     override fun onStop() {
@@ -235,6 +285,17 @@ class DetailActivity : BaseActivity() {
     private val playbackControls = object : PlaybackService.Controls {
         override val title: String get() = if (::recording.isInitialized) recording.itemName else getString(R.string.app_name)
         override val isPlaying: Boolean get() = player?.isPlaying == true
+        override val subtitle: String
+            get() = if (!::recording.isInitialized) getString(R.string.app_name) else listOfNotNull(
+                java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(Date(recording.dateMs)),
+                recording.folder.ifEmpty { null },
+            ).joinToString(" · ")
+        override val positionMs: Long get() = player?.currentPosition?.toLong() ?: 0L
+        override val durationMs: Long get() = player?.duration?.toLong()?.takeIf { it > 0 } ?: 0L
+        override val speed: Float get() = playbackSpeed
+        override fun seekTo(ms: Long) {
+            jumpTo(ms, begin = player?.isPlaying == true)
+        }
         override fun toggle() {
             val p = player ?: return
             if (p.isPlaying) p.pause() else begin(p)
@@ -385,7 +446,7 @@ class DetailActivity : BaseActivity() {
             // Show the outcome of jobs that finish while the detail screen is open.
             if (!firstTime && s.statusMessage.isNotBlank() && s.statusMessage != lastMessage) {
                 lastMessage = s.statusMessage
-                Snackbar.make(rootDir, s.statusMessage, Snackbar.LENGTH_LONG).show()
+                Snackbar.make(rootDir, s.statusMessage, Snackbar.LENGTH_LONG).showUnlessCompact()
             }
         }
     }
@@ -403,6 +464,8 @@ class DetailActivity : BaseActivity() {
             fmt.format(Date(recording.dateMs)),
             if (recording.audio.exists()) Library.shortDuration(recording.durationMs) else null,
         ).joinToString(" · ")
+        // Cover screen: only the title (the date and length don't fit next to the buttons).
+        if (Compact.isOn(this)) toolbar.subtitle = null
 
         // Audio (if the file being played no longer exists, for example because it was compressed)
         if (playingFile?.exists() == false) {
@@ -417,7 +480,7 @@ class DetailActivity : BaseActivity() {
         // The versions: Original, Edited, Noise-free (buttons only if there is more than one).
         timeMap = Versions.timeMap(recording)
         val versions = Versions.availableVersions(recording)
-        audioGroup.visibility = if (versions.size > 1) View.VISIBLE else View.GONE
+        audioGroup.visibility = if (versions.size > 1 && !Compact.isOn(this)) View.VISIBLE else View.GONE
         findViewById<View>(R.id.btnOriginale).visibility = if (Versions.Kind.ORIGINAL in versions) View.VISIBLE else View.GONE
         findViewById<View>(R.id.btnModificata).visibility = if (Versions.Kind.EDITED in versions) View.VISIBLE else View.GONE
         findViewById<View>(R.id.btnPulito).visibility = if (Versions.Kind.DENOISED in versions) View.VISIBLE else View.GONE
@@ -449,14 +512,14 @@ class DetailActivity : BaseActivity() {
         paragraphs = buildParagraphs()
         highlightedIndex = -1
         paragraphAdapter.notifyDataSetChanged()
-        notesAdapter.notifyItemChanged(0)
+        if (notesAdapter.itemCount > 0) notesAdapter.notifyItemChanged(0)
         updateEmptyState()
         updateMenu()
 
         // When coming from a search, show the first paragraph containing the searched words.
         if (words.isNotEmpty()) {
             val firstOne = paragraphs.indexOfFirst { Search.positions(Search.normalizeText(it.textValue), words).isNotEmpty() }
-            if (firstOne >= 0) itemsList.post { (itemsList.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(firstOne + 1, 0) }
+            if (firstOne >= 0) itemsList.post { (itemsList.layoutManager as LinearLayoutManager).scrollToPositionWithOffset(firstOne + notesAdapter.itemCount, 0) }
         }
     }
 
@@ -677,9 +740,45 @@ class DetailActivity : BaseActivity() {
 
     /** The note marks above the small waveform (or above the bar). */
     private fun updateMarkers() {
+        if (compact) coverNotes = Notes.readIn(recording.base)
+        if (bigPortrait) {
+            val fresh = Notes.readIn(recording.base).sortedBy { it.ms }
+            if (fresh.map { it.ms to it.textValue } != inlineNotes.map { it.ms to it.textValue }) {
+                inlineNotes = fresh
+                if (::itemsList.isInitialized) paragraphAdapter.notifyDataSetChanged()
+            }
+        }
         if (!::noteMarkers.isInitialized) return
         noteMarkers.durationMs = zoomWaveform.durationMs
         noteMarkers.notes = if (recording.audio.exists()) Notes.readIn(recording.base).map { Notes.Note(toAudioTime(it.ms), it.textValue) } else emptyList()
+    }
+
+    /**
+     * Cover screen: instead of the notes card (too big there), a small button appears over the waveform
+     * for a few seconds when playback reaches a note; tapping it shows the text.
+     */
+    private fun showCoverNote(textMs: Long) {
+        if (!compact) return
+        val chip = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnNotaEsterno) ?: return
+        val note = coverNotes.lastOrNull { it.ms in (textMs - NOTE_SHOWN_MS)..textMs }
+        if (note == null) {
+            if (chip.visibility != View.GONE) chip.visibility = View.GONE
+            return
+        }
+        if (chip.tag === note && chip.visibility == View.VISIBLE) return
+        chip.tag = note
+        chip.text = note.textValue.ifBlank { getString(R.string.nota_senza_testo) }.lineSequence().first()
+        chip.visibility = View.VISIBLE
+        chip.setOnClickListener {
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(getString(R.string.nota_alle, Library.formatDuration(note.ms)))
+                .setMessage(note.textValue.ifBlank { getString(R.string.nota_senza_testo) })
+                .setPositiveButton(android.R.string.ok, null)
+                .setNeutralButton(R.string.nota_modifica) { _, _ ->
+                    Notes.ask(this, { recording.base }, note.ms, note) { updateMarkers(); chip.tag = null }
+                }
+                .show()
+        }
     }
 
     private fun jumpTo(ms: Long, begin: Boolean) {
@@ -796,6 +895,7 @@ class DetailActivity : BaseActivity() {
         }
         // Highlights the paragraph being played.
         val t = toTextTime(ms)
+        showCoverNote(t)
         val indexValue = paragraphs.indexOfLast { it.startMs in 0..t }
         if (indexValue != highlightedIndex) {
             val oldValue = highlightedIndex
@@ -804,8 +904,14 @@ class DetailActivity : BaseActivity() {
             if (indexValue >= 0) {
                 paragraphAdapter.notifyItemChanged(indexValue)
                 val lm = itemsList.layoutManager as LinearLayoutManager
-                val row = indexValue + 1   // +1: the notes card
-                if (row < lm.findFirstVisibleItemPosition() || row > lm.findLastVisibleItemPosition()) {
+                val row = indexValue + notesAdapter.itemCount   // the notes card comes first (not on the cover screen)
+                if (compact) {
+                    // Small screen: the paragraph always starts at the top, so its first line is never cut.
+                    itemsList.stopScroll()
+                    lm.startSmoothScroll(object : androidx.recyclerview.widget.LinearSmoothScroller(this) {
+                        override fun getVerticalSnapPreference() = androidx.recyclerview.widget.LinearSmoothScroller.SNAP_TO_START
+                    }.apply { targetPosition = row })
+                } else if (row < lm.findFirstVisibleItemPosition() || row > lm.findLastVisibleItemPosition()) {
                     itemsList.smoothScrollToPosition(row)
                 }
             }
@@ -857,7 +963,7 @@ class DetailActivity : BaseActivity() {
             Sheet.Item(R.drawable.ic_persone, getString(R.string.togli_interlocutori), enabledFlag = recording.hasSpeakers && free) {
                 Actions.askRemoveSpeakers(this, recording, busy()) {
                     reload()
-                    Snackbar.make(rootDir, R.string.interlocutori_tolti, Snackbar.LENGTH_SHORT).show()
+                    Snackbar.make(rootDir, R.string.interlocutori_tolti, Snackbar.LENGTH_SHORT).showUnlessCompact()
                 }
             },
             Sheet.Item(R.drawable.ic_rumore, getString(R.string.riduci_rumore), enabledFlag = hasAudio && free) {
@@ -1048,7 +1154,7 @@ class DetailActivity : BaseActivity() {
     private fun keepVersion(v: Library.TranscriptVersion) {
         v.keep()
         updateHistory()
-        Snackbar.make(rootDir, R.string.vecchia_conservata, Snackbar.LENGTH_LONG).show()
+        Snackbar.make(rootDir, R.string.vecchia_conservata, Snackbar.LENGTH_LONG).showUnlessCompact()
     }
 
     private fun deleteVersion(v: Library.TranscriptVersion) {
@@ -1066,14 +1172,14 @@ class DetailActivity : BaseActivity() {
     /** The chosen transcript becomes the current one; the current one goes into the history. */
     private fun restoreVersion(v: Library.TranscriptVersion) {
         if (busy()) {
-            Snackbar.make(rootDir, R.string.occupata, Snackbar.LENGTH_LONG).show()
+            Snackbar.make(rootDir, R.string.occupata, Snackbar.LENGTH_LONG).showUnlessCompact()
             return
         }
         if (recording.restore(v)) {
             reload()
-            Snackbar.make(rootDir, R.string.versione_ripristinata, Snackbar.LENGTH_LONG).show()
+            Snackbar.make(rootDir, R.string.versione_ripristinata, Snackbar.LENGTH_LONG).showUnlessCompact()
         } else {
-            Snackbar.make(rootDir, R.string.ripristino_non_riuscito, Snackbar.LENGTH_LONG).show()
+            Snackbar.make(rootDir, R.string.ripristino_non_riuscito, Snackbar.LENGTH_LONG).showUnlessCompact()
         }
     }
 
@@ -1187,14 +1293,55 @@ class DetailActivity : BaseActivity() {
     }
 
     private inner class ParagraphAdapter : RecyclerView.Adapter<ParagraphAdapter.Row>() {
-        inner class Row(v: View) : RecyclerView.ViewHolder(v) {
+        inner class Row(v: View, val paragraph: View = v) : RecyclerView.ViewHolder(v) {
             val tagLabel: TextView = v.findViewById(R.id.etichetta)
             val timeValue: TextView = v.findViewById(R.id.tempo)
             val textValue: TextView = v.findViewById(R.id.testo)
+            /** Large screens held upright: the notes and marks after this paragraph. */
+            val notesBox: LinearLayout? = v.findViewById(R.id.noteParagrafo)
         }
 
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-            Row(LayoutInflater.from(parent.context).inflate(R.layout.item_paragrafo, parent, false).also { Motion.pressable(it, 0.98f) })
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Row {
+            val inflater = LayoutInflater.from(parent.context)
+            val paragraph = inflater.inflate(R.layout.item_paragrafo, parent, false).also { Motion.pressable(it, 0.98f) }
+            if (!bigPortrait) return Row(paragraph)
+            // The paragraph, then its notes as separate rows (not inside the highlighted box).
+            val wrapper = LinearLayout(parent.context).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            }
+            wrapper.addView(paragraph)
+            wrapper.addView(LinearLayout(parent.context).apply {
+                id = R.id.noteParagrafo
+                orientation = LinearLayout.VERTICAL
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            return Row(wrapper, paragraph)
+        }
+
+        private fun fillNotes(h: Row, positionValue: Int) {
+            val box = h.notesBox ?: return
+            box.removeAllViews()
+            val from = if (positionValue == 0) Long.MIN_VALUE else paragraphs[positionValue].startMs
+            val to = paragraphs.getOrNull(positionValue + 1)?.startMs ?: Long.MAX_VALUE
+            val markWord = getString(R.string.segno)
+            for (n in inlineNotes) {
+                if (n.ms < from || n.ms >= to) continue
+                val time = Library.formatDuration(n.ms.coerceAtLeast(0))
+                val isMark = n.textValue.startsWith(markWord) && n.textValue.length <= markWord.length + 4
+                val row = if (isMark) {
+                    layoutInflater.inflate(R.layout.riga_segno_testo, box, false).also {
+                        it.findViewById<TextView>(R.id.titoloSegnoTesto).text = getString(R.string.segno_alle_breve, n.textValue, time)
+                    }
+                } else {
+                    layoutInflater.inflate(R.layout.riga_nota_testo, box, false).also {
+                        it.findViewById<TextView>(R.id.titoloNotaTesto).text = getString(R.string.nota_alle_breve, time)
+                        it.findViewById<TextView>(R.id.testoNotaTesto).text = n.textValue.ifBlank { getString(R.string.nota_senza_testo) }
+                    }
+                }
+                row.setOnClickListener { Notes.ask(this@DetailActivity, { recording.base }, n.ms, n) { updateMarkers() } }
+                box.addView(row)
+            }
+        }
 
         override fun getItemCount() = paragraphs.size
 
@@ -1210,20 +1357,21 @@ class DetailActivity : BaseActivity() {
             h.timeValue.visibility = if (p.startMs >= 0) View.VISIBLE else View.GONE
             h.timeValue.text = Library.formatDuration(p.startMs.coerceAtLeast(0))
             h.textValue.text = highlight(h.textValue, p.textValue)
-            h.itemView.isActivated = positionValue == highlightedIndex
-            h.itemView.setOnClickListener {
+            h.paragraph.isActivated = positionValue == highlightedIndex
+            fillNotes(h, positionValue)
+            h.paragraph.setOnClickListener {
                 if (p.startMs >= 0 && recording.audio.exists()) jumpTo(toAudioTime(p.startMs), begin = true)
             }
             // Lecture mode: tapping the label (or long-pressing the paragraph) corrects who is speaking.
             val correctable = p.firstOne >= 0 && (p.tagLabel == Speakers.TEACHER || p.tagLabel == Speakers.QUESTION)
             h.tagLabel.setOnClickListener(if (correctable) View.OnClickListener { askCorrection(p) } else null)
             h.tagLabel.isClickable = correctable
-            h.itemView.setOnLongClickListener(if (correctable) View.OnLongClickListener { askCorrection(p); true } else null)
+            h.paragraph.setOnLongClickListener(if (correctable) View.OnLongClickListener { askCorrection(p); true } else null)
             // Screen readers: "Speaker: Lecturer", and what tap / long press do.
             h.tagLabel.contentDescription = p.tagLabel?.let { getString(R.string.a11y_chi_parla, it) }
             val canPlay = p.startMs >= 0 && recording.audio.exists()
             Accessibility.labelActions(
-                h.itemView,
+                h.paragraph,
                 click = if (canPlay) getString(R.string.a11y_ascolta_da_qui) else null,
                 longClick = if (correctable) getString(R.string.a11y_correggi_chi_parla) else null,
             )
@@ -1243,7 +1391,8 @@ class DetailActivity : BaseActivity() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
             Tab(LayoutInflater.from(parent.context).inflate(R.layout.item_note_intestazione, parent, false))
 
-        override fun getItemCount() = 1
+        // Not on the cover screen: there the notes pop up when playback reaches them.
+        override fun getItemCount() = if (compact || bigPortrait) 0 else 1
 
         override fun onBindViewHolder(h: Tab, positionValue: Int) {
             val notes = Notes.readIn(recording.base)

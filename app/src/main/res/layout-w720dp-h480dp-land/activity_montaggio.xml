@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tablet and open foldable in landscape (from 720 dp wide): waveform and the transcript of the selection on the left, tools (tiles), and the history on a side panel -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/radice"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="?attr/actionBarSize"
+        app:navigationContentDescription="@string/indietro"
+        app:navigationIcon="@drawable/ic_indietro"
+        app:subtitleTextColor="?attr/colorOnSurfaceVariant"
+        app:title="@string/modifica_audio" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="16dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <com.google.android.material.card.MaterialCardView
+                style="?attr/materialCardViewFilledStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                app:cardCornerRadius="28dp">
+
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="vertical"
+                  android:padding="12dp">
+
+                  <FrameLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="260dp">
+
+                      <it.esempio.registratore.WaveformSelection
+                          android:id="@+id/ondaSelezione"
+                          android:layout_width="match_parent"
+                          android:layout_height="match_parent"
+                          android:contentDescription="@string/posizione_audio" />
+
+                      <com.google.android.material.loadingindicator.LoadingIndicator
+                          android:id="@+id/caricamentoOnda"
+                  android:contentDescription="@string/a11y_caricamento"
+                          android:layout_width="64dp"
+                          android:layout_height="64dp"
+                          android:layout_gravity="center"
+                          app:indicatorSize="44dp" />
+                  </FrameLayout>
+
+                  <TextView
+                      android:id="@+id/txtSelezione"
+                  android:accessibilityLiveRegion="polite"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="8dp"
+                      android:gravity="center"
+                      android:textAppearance="?attr/textAppearanceBodyMedium"
+                      android:textColor="?attr/colorOnSurfaceVariant" />
+
+                  <!-- Playback and precise choice of the points -->
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="8dp"
+                      android:gravity="center_vertical"
+                      android:orientation="horizontal">
+
+                      <com.google.android.material.button.MaterialButton
+                          android:id="@+id/btnInizioQui"
+                          style="?attr/materialButtonTonalStyle"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:text="@string/inizio_qui" />
+
+                      <com.google.android.material.button.MaterialButton
+                          android:id="@+id/btnPlayMontaggio"
+                          style="?attr/materialIconButtonFilledStyle"
+                          android:layout_width="64dp"
+                          android:layout_height="56dp"
+                          android:layout_marginStart="8dp"
+                          android:layout_marginEnd="8dp"
+                          android:contentDescription="@string/riproduci"
+                          android:insetTop="0dp"
+                          android:insetBottom="0dp"
+                          android:padding="0dp"
+                          app:icon="@drawable/ic_play"
+                          app:iconGravity="textStart"
+                          app:iconPadding="0dp" />
+
+                      <com.google.android.material.button.MaterialButton
+                          android:id="@+id/btnFineQui"
+                          style="?attr/materialButtonTonalStyle"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:text="@string/fine_qui" />
+                  </LinearLayout>
+
+                  <TextView
+                      android:id="@+id/txtPosizioneMontaggio"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="4dp"
+                      android:fontFeatureSettings="tnum"
+                      android:gravity="center"
+                      android:textAppearance="?attr/textAppearanceTitleMedium" />
+              </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- What is said in the selection -->
+            <com.google.android.material.card.MaterialCardView
+                style="?attr/materialCardViewFilledStyle"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="16dp"
+                android:layout_weight="1"
+                app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                app:cardCornerRadius="28dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:paddingStart="24dp"
+                    android:paddingTop="16dp"
+                    android:paddingEnd="24dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:baselineAligned="true"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/testo_selezione"
+                            android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:text="@string/testo_selezione_nota"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+
+                    <androidx.core.widget.NestedScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1">
+
+                        <TextView
+                            android:id="@+id/txtTestoSelezione"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:paddingTop="10dp"
+                            android:paddingBottom="16dp"
+                            android:lineSpacingMultiplier="1.15"
+                            android:textAppearance="?attr/textAppearanceBodyLarge"
+                            android:textIsSelectable="true" />
+                    </androidx.core.widget.NestedScrollView>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+
+        <!-- Tools and history -->
+        <com.google.android.material.card.MaterialCardView
+            style="?attr/materialCardViewFilledStyle"
+            android:layout_width="400dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="16dp"
+            app:cardBackgroundColor="?attr/colorSurfaceContainer"
+            app:cardCornerRadius="28dp">
+
+            <androidx.core.widget.NestedScrollView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="8dp">
+
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/schedeStrumenti"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_margin="8dp"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/schedaTaglio"
+                            style="?attr/materialButtonOutlinedStyle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:contentDescription="@string/sezione_taglio"
+                        android:tooltipText="@string/sezione_taglio"
+                        app:icon="@drawable/ic_taglia"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/schedaPulizia"
+                            style="?attr/materialButtonOutlinedStyle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:contentDescription="@string/sezione_pulizia"
+                        android:tooltipText="@string/sezione_pulizia"
+                        app:icon="@drawable/ic_rumore"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/schedaVolume"
+                            style="?attr/materialButtonOutlinedStyle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:contentDescription="@string/sezione_volume"
+                        android:tooltipText="@string/sezione_volume"
+                        app:icon="@drawable/ic_volume"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                    <LinearLayout
+                        android:id="@+id/listaAzioni"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:tag="griglia" />
+
+                    <LinearLayout
+                        android:id="@+id/titoloCronologia"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:orientation="horizontal"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="6dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/cronologia_modifiche"
+                            android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+                        <TextView
+                            android:id="@+id/contaCronologia"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="?attr/textAppearanceLabelMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/listaCronologia"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp" />
+                </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</LinearLayout>

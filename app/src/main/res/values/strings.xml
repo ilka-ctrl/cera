@@ -392,6 +392,7 @@
     <string name="sezione_taglio">Cut</string>
     <string name="sezione_pulizia">Clean up the sound</string>
     <string name="sezione_volume">Volume</string>
+    <string name="cronologia_vuota">No changes yet. Every change you make shows up here, and you can go back to any of them.</string>
     <string name="sezione_annulla">Undo</string>
     <string name="mod_elimina">Delete selection</string>
     <string name="mod_elimina_desc">Removes the selected range; the rest is joined</string>
@@ -449,6 +450,12 @@
     <!-- Playback: speed, marks, statistics -->
     <string name="velocita">Playback speed</string>
     <string name="nota_senza_testo">Note without text</string>
+    <string name="nota_alle">Note at %1$s</string>
+    <string name="trascrizione_dal_vivo">Live transcript</string>
+    <string name="trascrizione_segue_ascolto">Transcript · follows playback</string>
+    <string name="nota_alle_breve">Note · %1$s</string>
+    <string name="segno_alle_breve">%1$s · %2$s</string>
+    <string name="nota_modifica">Edit</string>
     <string name="segna">Mark</string>
     <string name="segno">Mark</string>
     <string name="segno_n">Mark %1$d</string>
@@ -782,4 +789,9 @@
         <item quantity="one">An interrupted recording was recovered</item>
         <item quantity="other">%1$d interrupted recordings were recovered</item>
     </plurals>
+    <string name="cronologia_di">%1$d of %2$d</string>
+    <string name="testo_selezione">Transcript of the selection</string>
+    <string name="testo_selezione_nota">follows the cuts and the effects</string>
+    <string name="selezione_senza_testo">This recording has no transcript yet.</string>
+    <string name="selezione_testo_vuoto">Nobody speaks in this stretch.</string>
 </resources>

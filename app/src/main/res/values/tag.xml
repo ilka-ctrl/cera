@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item name="tag_icona" type="id" />
+    <!-- Notes under a paragraph of the transcript (large screens held upright) -->
+    <item name="noteParagrafo" type="id" />
 </resources>

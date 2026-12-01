@@ -242,8 +242,9 @@ object Actions {
                 recording.setFavorite(!recording.favorite)
                 onChanged()
             },
-            Sheet.Item(R.drawable.ic_nota, a.getString(R.string.condividi_audio), enabledFlag = recording.audio.exists()) {
-                shareAudio(a, recording)
+            // Same as Export in the recording screen: format, quality, version, volume, parts.
+            Sheet.Item(R.drawable.ic_esporta, a.getString(R.string.esporta), enabledFlag = recording.audio.exists()) {
+                Export.ask(a, recording)
             },
             Sheet.Item(R.drawable.ic_testo, a.getString(R.string.condividi_testo), enabledFlag = recording.hasTranscript()) {
                 shareText(a, recording)

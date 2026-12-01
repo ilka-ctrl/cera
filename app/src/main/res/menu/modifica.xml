@@ -1,7 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Edit audio screen: customize the tools -->
+<!-- Edit audio screen. In landscape and on tablets the tools are always visible on the side,
+     so Undo, History, Export selection and Done move up here (hidden on the phone held upright). -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/menu_annulla"
+        android:icon="@drawable/ic_annulla"
+        android:title="@string/mod_annulla"
+        android:visible="false"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/menu_cronologia"
+        android:icon="@drawable/ic_cronologia"
+        android:title="@string/cronologia_modifiche"
+        android:visible="false"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/menu_esporta_selezione"
+        android:icon="@drawable/ic_esporta"
+        android:title="@string/mod_esporta_selezione"
+        android:visible="false"
+        app:showAsAction="ifRoom|withText" />
     <item
         android:id="@+id/menu_personalizza_strumenti"
         android:icon="@drawable/ic_personalizza"

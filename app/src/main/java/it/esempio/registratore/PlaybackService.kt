@@ -28,9 +28,15 @@ class PlaybackService : Service() {
     /** What the notification can do with the player (implemented by the recording's screen). */
     interface Controls {
         val title: String
+        /** Second line of the media controls (date, folder), like Google Recorder. */
+        val subtitle: String
         val isPlaying: Boolean
+        val positionMs: Long
+        val durationMs: Long
+        val speed: Float
         fun toggle()
         fun pause()
+        fun seekTo(ms: Long)
     }
 
     companion object {
@@ -39,6 +45,10 @@ class PlaybackService : Service() {
         private const val ACTION_TOGGLE = "it.esempio.registratore.ascolto.PLAY_PAUSA"
         private const val ACTION_CLOSE = "it.esempio.registratore.ascolto.CHIUDI"
         private const val ACTION_REFRESH = "it.esempio.registratore.ascolto.AGGIORNA"
+        /** The ±10 s buttons of the media controls (custom actions of the session). */
+        private const val CUSTOM_BACK = "indietro10"
+        private const val CUSTOM_FORWARD = "avanti10"
+        private const val SKIP_MS = 10_000L
 
         /** The player of the screen that started the service (null when there's nothing to control). */
         @Volatile
@@ -86,6 +96,14 @@ class PlaybackService : Service() {
                 override fun onPlay() = toggleFromOutside(true)
                 override fun onPause() = toggleFromOutside(false)
                 override fun onStop() = close()
+                // The bar of the media controls: drag to move.
+                override fun onSeekTo(pos: Long) {
+                    controls?.seekTo(pos)
+                    showNotification()
+                }
+                override fun onCustomAction(action: String, extras: android.os.Bundle?) = skip(if (action == CUSTOM_BACK) -SKIP_MS else SKIP_MS)
+                override fun onRewind() = skip(-SKIP_MS)
+                override fun onFastForward() = skip(SKIP_MS)
             })
             isActive = true
         }
@@ -115,6 +133,12 @@ class PlaybackService : Service() {
         return START_NOT_STICKY
     }
 
+    private fun skip(deltaMs: Long) {
+        val c = controls ?: return
+        c.seekTo((c.positionMs + deltaMs).coerceIn(0, maxOf(0, c.durationMs)))
+        showNotification()
+    }
+
     private fun toggleFromOutside(play: Boolean) {
         val c = controls ?: return
         if (c.isPlaying != play) c.toggle()
@@ -131,16 +155,32 @@ class PlaybackService : Service() {
     private fun showNotification() {
         val c = controls ?: return
         val playing = c.isPlaying
+        // Like Google Recorder's: the position bar (the system moves it by itself from position and speed),
+        // −10 s and +10 s on the sides, play/pause in the middle.
         session?.setPlaybackState(
             PlaybackState.Builder()
-                .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_STOP)
-                .setState(if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
+                .setActions(
+                    PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
+                        PlaybackState.ACTION_STOP or PlaybackState.ACTION_SEEK_TO or
+                        PlaybackState.ACTION_REWIND or PlaybackState.ACTION_FAST_FORWARD,
+                )
+                .setState(
+                    if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
+                    c.positionMs, if (playing) c.speed else 0f, android.os.SystemClock.elapsedRealtime(),
+                )
+                .addCustomAction(
+                    PlaybackState.CustomAction.Builder(CUSTOM_BACK, getString(R.string.indietro_10), R.drawable.ic_indietro10).build()
+                )
+                .addCustomAction(
+                    PlaybackState.CustomAction.Builder(CUSTOM_FORWARD, getString(R.string.avanti_10), R.drawable.ic_avanti10).build()
+                )
                 .build()
         )
         session?.setMetadata(
             android.media.MediaMetadata.Builder()
                 .putString(android.media.MediaMetadata.METADATA_KEY_TITLE, c.title)
-                .putString(android.media.MediaMetadata.METADATA_KEY_ARTIST, getString(R.string.app_name))
+                .putString(android.media.MediaMetadata.METADATA_KEY_ARTIST, c.subtitle)
+                .putLong(android.media.MediaMetadata.METADATA_KEY_DURATION, c.durationMs)
                 .build()
         )
         fun action(name: String, code: Int) = PendingIntent.getService(
@@ -151,7 +191,7 @@ class PlaybackService : Service() {
             PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE)
         }
         val n = Notification.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_notifica)
+            .setSmallIcon(R.drawable.ic_notifica_ascolto)
             .setContentTitle(c.title)
             .setContentText(getString(if (playing) R.string.ascolto_in_corso else R.string.ascolto_in_pausa))
             .setContentIntent(open)

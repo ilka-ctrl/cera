@@ -7,6 +7,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.view.View
 import android.widget.ScrollView
+import android.view.ViewGroup
 import android.widget.TextView
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.chip.Chip
@@ -93,11 +94,14 @@ class RecordActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_registra)
+        // Cover screen of flip phones: its own layout (status, time, waveform, Mark / Pause / Stop).
+        setContentView(if (Compact.isOn(this)) R.layout.activity_registra_esterno else R.layout.activity_registra)
         applyInsets(findViewById(R.id.radice))
 
         toolbar = findViewById(R.id.toolbar)
         toolbar.setNavigationOnClickListener { finish() }
+        // Cover screen: no toolbar, a small back button next to the status.
+        findViewById<View>(R.id.btnIndietroEsterno)?.setOnClickListener { finish() }
         toolbar.setOnMenuItemClickListener { showOptions(); true }
         txtRec = findViewById(R.id.txtRec)
         txtTime = findViewById(R.id.txtTempo)
@@ -133,7 +137,7 @@ class RecordActivity : BaseActivity() {
                 .setAction(R.string.scrivi) { _ ->
                     Notes.ask(this, { s.currentBase ?: base }, note.ms, note) { updateNotes(force = true) }
                 }
-                .show()
+                .showUnlessCompact()
         }
         fabNote.setOnClickListener {
             val s = service ?: return@setOnClickListener
@@ -144,6 +148,7 @@ class RecordActivity : BaseActivity() {
         tabs = Tabs(
             findViewById(R.id.schedaAudio), findViewById(R.id.schedaTesto),
             findViewById(R.id.vistaAudio), findViewById(R.id.vistaTesto), "registra",
+            together = findViewById<View>(R.id.dueColonne) != null,
         ) { audio ->
             liveWaveform.removeCallbacks(updateWaveform)
             if (audio) liveWaveform.postOnAnimation(updateWaveform)
@@ -177,12 +182,13 @@ class RecordActivity : BaseActivity() {
                 val itemName = s.currentBase?.let { File(it).name }.orEmpty()
                 txtName.text = itemName
                 val folder = currentFolder()
-                toolbar.title = getString(R.string.registrazione)
+                // Large screens held upright: the name (editable) takes the place of the title.
+                toolbar.title = if (findViewById<View>(R.id.verticaleGrande) != null) "" else getString(R.string.registrazione)
                 folderChip.text = if (folder.isEmpty()) getString(R.string.nessuna_cartella) else Folders.tagLabel(this, folder)
                 updateNotes()
                 // Without live transcription: only the waveform, no Transcript tab.
                 val live = s.liveTranscription
-                findViewById<View>(R.id.schede).visibility = if (live) View.VISIBLE else View.GONE
+                findViewById<View>(R.id.schede).visibility = if (live && !tabs.together) View.VISIBLE else View.GONE
                 if (!live && !tabs.chosenAudio) tabs.choose(true, remember = false)
 
                 val closing = s.phase == Phase.CLOSING
@@ -212,6 +218,8 @@ class RecordActivity : BaseActivity() {
                 fabNote.isEnabled = !closing
                 fabNote.alpha = if (closing) 0.4f else 1f
                 fabPause.contentDescription = getString(if (s.paused) R.string.riprendi else R.string.metti_in_pausa)
+                // Large screens: the buttons also have their name, which follows the state.
+                if (!fabPause.text.isNullOrEmpty()) fabPause.text = fabPause.contentDescription
 
                 txtNotice.text = s.statusMessage
                 txtNotice.visibility = if (s.statusMessage.isBlank()) View.GONE else View.VISIBLE

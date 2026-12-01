@@ -41,6 +41,11 @@
         android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.Registratore">
 
+        <!-- Large screens: the list and the recording side by side (rules in res/xml/divisione_schermo.xml). -->
+        <property
+            android:name="android.window.PROPERTY_ACTIVITY_EMBEDDING_SPLITS_ENABLED"
+            android:value="true" />
+
         <activity
             android:name=".EditActivity"
             android:exported="false" />

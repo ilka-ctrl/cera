@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.ilka_ctrl.cera"
         minSdk = 33 // needed to pass audio to the service and for long sessions
         targetSdk = 35
-        versionCode = 51
-        versionName = "1.41"
+        versionCode = 52
+        versionName = "1.42"
 
         // Only the architecture of modern phones (all Pixels): the app is much smaller.
         ndk {
@@ -64,6 +64,8 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.14.0")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
+    // Tablets and unfolded foldables: recordings list and detail side by side (Activity embedding).
+    implementation("androidx.window:window:1.3.0")
 
     // sherpa-onnx library (to tell speakers apart): any .aar file placed in app/libs.
     implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.aar"))))

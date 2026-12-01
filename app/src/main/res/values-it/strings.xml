@@ -392,6 +392,7 @@ Tocca Registra per iniziare</string>
     <string name="sezione_taglio">Taglio</string>
     <string name="sezione_pulizia">Pulizia del suono</string>
     <string name="sezione_volume">Volume</string>
+    <string name="cronologia_vuota">Ancora nessuna modifica. Ogni modifica che fai compare qui e puoi tornare a qualsiasi punto.</string>
     <string name="sezione_annulla">Annulla</string>
     <string name="mod_elimina">Elimina la selezione</string>
     <string name="mod_elimina_desc">Toglie il tratto selezionato; il resto si unisce</string>
@@ -449,6 +450,12 @@ Tocca Registra per iniziare</string>
     <!-- Riascolto: velocità, segni, statistiche -->
     <string name="velocita">Velocità di ascolto</string>
     <string name="nota_senza_testo">Nota senza testo</string>
+    <string name="nota_alle">Nota a %1$s</string>
+    <string name="trascrizione_dal_vivo">Trascrizione dal vivo</string>
+    <string name="trascrizione_segue_ascolto">Trascrizione · segue l\'ascolto</string>
+    <string name="nota_alle_breve">Nota · %1$s</string>
+    <string name="segno_alle_breve">%1$s · %2$s</string>
+    <string name="nota_modifica">Modifica</string>
     <string name="segna">Segna</string>
     <string name="segno">Segno</string>
     <string name="segno_n">Segno %1$d</string>
@@ -787,4 +794,9 @@ Tocca Registra per iniziare</string>
         <item quantity="many">Sono state recuperate %1$d registrazioni interrotte</item>
         <item quantity="other">Sono state recuperate %1$d registrazioni interrotte</item>
     </plurals>
+    <string name="cronologia_di">%1$d di %2$d</string>
+    <string name="testo_selezione">Trascrizione della selezione</string>
+    <string name="testo_selezione_nota">segue i tagli e gli effetti</string>
+    <string name="selezione_senza_testo">Questa registrazione non ha ancora una trascrizione.</string>
+    <string name="selezione_testo_vuoto">In questo tratto non parla nessuno.</string>
 </resources>

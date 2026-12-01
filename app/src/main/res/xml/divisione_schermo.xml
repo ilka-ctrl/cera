@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Large screens (from 720 dp wide: tablets and unfolded foldables in landscape): the recordings list
+     on the left (about a third) and the open recording on the right. Full class names: the package
+     of the classes is not the application id. -->
+<resources xmlns:window="http://schemas.android.com/apk/res-auto">
+
+    <SplitPairRule
+        window:clearTop="true"
+        window:finishPrimaryWithSecondary="never"
+        window:finishSecondaryWithPrimary="always"
+        window:splitLayoutDirection="locale"
+        window:splitMinSmallestWidthDp="600"
+        window:splitMinWidthDp="720"
+        window:splitRatio="0.33">
+        <SplitPairFilter
+            window:primaryActivityName="it.esempio.registratore.MainActivity"
+            window:secondaryActivityName="it.esempio.registratore.DetailActivity" />
+    </SplitPairRule>
+
+    <!-- These always take the whole screen -->
+    <ActivityRule window:alwaysExpand="true">
+        <ActivityFilter window:activityName="it.esempio.registratore.EditActivity" />
+        <ActivityFilter window:activityName="it.esempio.registratore.RecordActivity" />
+        <ActivityFilter window:activityName="it.esempio.registratore.SettingsActivity" />
+        <ActivityFilter window:activityName="it.esempio.registratore.SetupActivity" />
+        <ActivityFilter window:activityName="it.esempio.registratore.ModeActivity" />
+        <ActivityFilter window:activityName="it.esempio.registratore.TrashActivity" />
+    </ActivityRule>
+</resources>

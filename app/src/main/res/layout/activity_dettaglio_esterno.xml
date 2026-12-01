@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?><LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/radice" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <!-- Cover screen of flip phones: title, waveform, time, the paragraph being played, controls -->
+    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="?attr/actionBarSize" app:menu="@menu/dettaglio" app:navigationContentDescription="@string/indietro" app:navigationIcon="@drawable/ic_indietro" app:subtitleTextColor="?attr/colorOnSurfaceVariant"/>
+    <com.google.android.material.card.MaterialCardView android:id="@+id/vistaAudio" style="?attr/materialCardViewFilledStyle" android:layout_width="match_parent" android:layout_height="0dp" android:visibility="gone" app:cardCornerRadius="20dp" android:layout_weight="1" android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:layout_marginTop="0dp" app:cardBackgroundColor="?attr/colorSurfaceContainer">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+            <!-- The waveform fills the card (the cover screen is short) -->
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+                <!-- Zoomed waveform: drag to move around -->
+                <it.esempio.registratore.WaveformZoom android:id="@+id/ondaZoom" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/posizione_audio"/>
+                <com.google.android.material.loadingindicator.LoadingIndicator android:id="@+id/caricamentoOnda" android:contentDescription="@string/a11y_caricamento" android:layout_width="72dp" android:layout_height="72dp" android:layout_gravity="center" android:visibility="gone" app:indicatorSize="48dp"/>
+            <!-- A note reached by playback: shown for a few seconds, tap to read it --><com.google.android.material.button.MaterialButton android:id="@+id/btnNotaEsterno" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="36dp" android:layout_gravity="top|start" android:layout_margin="8dp" android:maxWidth="220dp" android:minHeight="0dp" android:insetTop="0dp" android:insetBottom="0dp" android:paddingStart="12dp" android:paddingEnd="14dp" android:ellipsize="end" android:maxLines="1" android:textAppearance="?attr/textAppearanceLabelLarge" android:visibility="gone" app:icon="@drawable/ic_note" app:iconSize="16dp" app:iconPadding="6dp"/></FrameLayout>
+            <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/gruppoAudio" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:layout_marginTop="16dp" app:selectionRequired="true" app:singleSelection="true">
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnOriginale" style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/audio_originale"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnModificata" style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/audio_modificata"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnPulito" style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/audio_pulito"/>
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+    <com.google.android.material.card.MaterialCardView android:id="@+id/vistaTesto" style="?attr/materialCardViewFilledStyle" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" app:cardBackgroundColor="@android:color/transparent" app:cardCornerRadius="28dp" android:layout_marginStart="12dp" android:layout_marginEnd="12dp" android:layout_marginTop="4dp">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/lista" android:layoutAnimation="@anim/comparsa_elenco" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:paddingTop="4dp" android:paddingBottom="16dp"/>
+            <LinearLayout android:id="@+id/vuoto" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center" android:orientation="vertical" android:padding="32dp" android:visibility="gone">
+                <TextView android:id="@+id/txtVuoto" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="@string/non_trascritta" android:textAppearance="?attr/textAppearanceBodyLarge" android:textColor="?attr/colorOnSurfaceVariant"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnTrascrivi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/trascrivi"/>
+            </LinearLayout>
+        </FrameLayout>
+    </com.google.android.material.card.MaterialCardView>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:layout_marginBottom="12dp">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center_vertical" android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnIndietro" style="?attr/materialIconButtonFilledTonalStyle" android:layout_width="52dp" android:layout_height="52dp" android:contentDescription="@string/indietro_10" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" app:icon="@drawable/ic_indietro10" app:iconGravity="textStart" app:iconPadding="0dp" app:iconSize="28dp" app:shapeAppearance="@style/Forma.Registratore.Media"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnPlay" style="?attr/materialIconButtonFilledStyle" android:layout_width="80dp" android:layout_height="60dp" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:contentDescription="@string/ascolta" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" app:icon="@drawable/ic_play" app:iconGravity="textStart" app:iconPadding="0dp" app:iconSize="32dp" app:shapeAppearance="@style/Forma.Registratore.Media"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnAvanti" style="?attr/materialIconButtonFilledTonalStyle" android:layout_width="52dp" android:layout_height="52dp" android:contentDescription="@string/avanti_10" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" app:icon="@drawable/ic_avanti10" app:iconGravity="textStart" app:iconPadding="0dp" app:iconSize="28dp" app:shapeAppearance="@style/Forma.Registratore.Media"/>
+        </LinearLayout>
+        <!-- Time at the bottom left (position above, length below), out of the way of the text -->
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:layout_marginStart="16dp" android:orientation="vertical">
+            <TextView android:id="@+id/txtPosizione" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFeatureSettings="tnum" android:textAppearance="?attr/textAppearanceTitleLarge" android:textColor="?attr/colorOnSurface"/>
+            <TextView android:id="@+id/txtDurata" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFeatureSettings="tnum" android:textAppearance="?attr/textAppearanceLabelMedium" android:textColor="?attr/colorOnSurfaceVariant"/>
+        </LinearLayout>
+        <!-- Playback speed: tap to choose (×0.5 … ×3) -->
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnVelocita" style="?attr/materialIconButtonStyle" android:layout_width="44dp" android:layout_height="44dp" android:layout_gravity="end|center_vertical" android:contentDescription="@string/velocita" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:minHeight="0dp" android:padding="0dp" app:icon="@drawable/ic_velocita" app:iconGravity="textStart" app:iconPadding="0dp" app:iconSize="24dp"/>
+    </FrameLayout>
+    <!-- Not shown on the cover screen (the code still finds them): they come back when the phone is opened -->
+    <FrameLayout android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone">
+        <include layout="@layout/banner_lavoro"/>
+        <com.google.android.material.card.MaterialCardView android:id="@+id/cardVecchia" style="@style/Widget.Registratore.Scheda" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_marginTop="4dp" android:layout_marginEnd="12dp" android:layout_marginBottom="4dp" android:visibility="gone" app:cardBackgroundColor="?attr/colorTertiaryContainer">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="20dp" android:paddingTop="14dp" android:paddingEnd="12dp" android:paddingBottom="8dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/vecchia_titolo" android:textAppearance="?attr/textAppearanceTitleMedium" android:textColor="?attr/colorOnTertiaryContainer"/>
+                <TextView android:id="@+id/txtVecchia" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textAppearance="?attr/textAppearanceBodyMedium" android:textColor="?attr/colorOnTertiaryContainer"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="end" android:orientation="horizontal">
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnVediVecchia" style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/vedi" android:textColor="?attr/colorOnTertiaryContainer"/>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnEliminaVecchia" style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/elimina" android:textColor="?attr/colorOnTertiaryContainer"/>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnConservaVecchia" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="@string/conserva"/>
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:layout_weight="1">
+        </FrameLayout>
+        <LinearLayout android:id="@+id/cardPlayer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingBottom="12dp">
+            <include layout="@layout/schede" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:layout_marginTop="16dp"/>
+            <!-- The whole recording: tap or drag to move around -->
+            <FrameLayout android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginTop="12dp">
+                <it.esempio.registratore.WaveformOverview android:id="@+id/ondaPanoramica" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/posizione_audio"/>
+                <!-- Without a waveform (being computed or unavailable): a wavy bar to move around -->
+                <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/barraPosizione" style="@style/Widget.Material3Expressive.LinearProgressIndicator.Wavy" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center_vertical" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:contentDescription="@string/posizione_audio" android:max="1000" android:visibility="gone" app:trackCornerRadius="4dp" app:trackThickness="8dp" app:waveSpeed="24dp"/>
+                <!-- Notes as marks above the waveform (or the bar): tapping them goes there -->
+                <it.esempio.registratore.NoteMarkers android:id="@+id/segniNote" android:importantForAccessibility="no" android:layout_width="match_parent" android:layout_height="match_parent"/>
+            </FrameLayout>
+            <!-- Player controls: back, Play (wider) and forward always centered on the screen;
+                 the speed on the right, in the remaining space -->
+        </LinearLayout>
+        <View android:id="@+id/dueColonne" android:layout_width="0dp" android:layout_height="0dp"/>
+    </FrameLayout>
+</LinearLayout>

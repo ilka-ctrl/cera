@@ -16,6 +16,9 @@ class Tabs(
     private val audioView: View,
     private val textPane: View,
     private val preferenceKey: String,
+    /** Wide layouts (tablet): audio and transcript side by side, both always visible; the tabs are hidden. */
+    val together: Boolean = false,
+    // Last, so the screens can pass it as a block after the parentheses.
     private val wasChanged: (Boolean) -> Unit = {},
 ) {
     private val prefs = audio.context.getSharedPreferences("schede", android.content.Context.MODE_PRIVATE)
@@ -24,6 +27,12 @@ class Tabs(
         private set
 
     init {
+        // Both visible: the screens treat the waveform as shown (it keeps updating).
+        if (together) {
+            chosenAudio = true
+            // Both are on screen: the Audio / Transcript switch has nothing to do, so it goes away.
+            (audio.parent as? View)?.visibility = View.GONE
+        }
         audio.setOnClickListener { choose(true) }
         textValue.setOnClickListener { choose(false) }
         reveal()
@@ -38,6 +47,11 @@ class Tabs(
     }
 
     private fun reveal() {
+        if (together) {
+            audioView.visibility = View.VISIBLE
+            textPane.visibility = View.VISIBLE
+            return
+        }
         // The new view rises and appears, the old one fades (no animation on first opening).
         if (chosenAudio) Motion.swap(textPane, audioView) else Motion.swap(audioView, textPane)
         colorize(audio, chosenAudio)
